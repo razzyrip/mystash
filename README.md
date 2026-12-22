@@ -1,8 +1,8 @@
 # myStash
 
 **A personal knowledge stash for your AI assistant.**
-Notes, facts and ideas about your work go into a "drawer" – the stash – and your AI reaches into it whenever it needs
-context. The more you put in, the better the AI understands you and your environment.
+Stash away notes, facts and ideas about your work – your AI pulls them out whenever it needs context.
+The more you put in, the better the AI understands you and your environment.
 
 Works with Claude, GitHub Copilot, Gemini, Google Antigravity, Cursor, Codex and other assistants that support MCP.
 
@@ -10,7 +10,7 @@ Works with Claude, GitHub Copilot, Gemini, Google Antigravity, Cursor, Codex and
 
 ## The idea
 
-Think of it as a **cheat sheet or notebook** that you and your AI keep together.
+Think of it as a **drawer where you stash your notes** – a cheat sheet you and your AI keep together, and your AI knows exactly where to look.
 
 1. **You note things down** – just tell your assistant: *"write this to myStash"*.
    A decision, how something works in your company, a contact, a recurring problem and its fix, an idea for later.
