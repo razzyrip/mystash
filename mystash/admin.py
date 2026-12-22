@@ -99,7 +99,7 @@ def init_content(content: Path, demo: bool = False) -> list[str]:
             elif not target.exists():
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(p, target)
-                created.append(str(target.relative_to(content)))
+                created.append(target.relative_to(content).as_posix())
     index = content / "index.md"
     if demo and index.exists() and "projects/demo-shop/index" not in (text := index.read_text(encoding="utf-8")):
         row = "| demo-shop | Fictional example project – a small online shop | [[projects/demo-shop/index]] |"

@@ -289,7 +289,7 @@ class Hub:
             if not target.exists() or target.read_text(encoding="utf-8") != text:
                 target.write_text(text, encoding="utf-8")
                 self.catalog.invalidate()
-                written.append(str(target.relative_to(self.settings.content)))
+                written.append(target.relative_to(self.settings.content).as_posix())
         return written
 
     def bench(self, fixture: Path | None = None) -> dict | None:
