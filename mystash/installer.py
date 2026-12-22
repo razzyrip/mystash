@@ -402,7 +402,9 @@ def update(args) -> int:
             bad(f"{t('upd_failed')}: {(res.stderr or res.stdout).strip()[-800:]}")
             return 1
         # continue in the NEW version – it knows its own migrations
-        return subprocess.run([*service.mystash_cmd(), "update", "--no-upgrade", "--from", version_info()]).returncode
+        me = Path(sys.argv[0])  # the launcher that uv just replaced – not whatever `mystash` is first on PATH
+        cmd = [str(me)] if me.name.startswith("mystash") and me.exists() else service.mystash_cmd()
+        return subprocess.run([*cmd, "update", "--no-upgrade", "--from", version_info()]).returncode
 
     from .admin import init_content
     s = Settings()
