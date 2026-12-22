@@ -5,10 +5,10 @@ import datetime as _dt
 import re
 from pathlib import PurePosixPath
 
-from .store import ASSET_EXT, SPECIAL_PAGES, WikiError, WikiStore, find_secrets, split_frontmatter
+from .store import ASSET_EXT, SPECIAL_PAGES, StashError, StashStore, find_secrets, split_frontmatter
 
 # `\|` = escaped alias pipe inside a Markdown table (supported by Quartz/Obsidian)
-WIKILINK_RE = re.compile(r"(!?)\[\[([^\]|#^\\]+)(?:\\?[#^][^\]|]*)?(?:\\?\|[^\]]*)?\]\]")
+LINK_RE = re.compile(r"(!?)\[\[([^\]|#^\\]+)(?:\\?[#^][^\]|]*)?(?:\\?\|[^\]]*)?\]\]")
 CODE_RE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 NO_ORPHAN_CHECK = SPECIAL_PAGES | {"_health.md", "catalog.md", "_index.md"}
 STALE_DRAFT_DAYS = 30
@@ -17,7 +17,7 @@ BIG_PAGE_BYTES = 12000
 CLASS_LINK_RE = re.compile(r"^[A-Z][A-Za-z0-9]+$")
 
 
-def lint(store: WikiStore, project: str | None = None, large_mb: float = 5, catalog=None) -> dict:
+def lint(store: StashStore, project: str | None = None, large_mb: float = 5, catalog=None) -> dict:
     from .catalog import Catalog, is_generated, is_nav, is_tool_doc
 
     pages: dict[str, str] = {}
@@ -49,7 +49,7 @@ def lint(store: WikiStore, project: str | None = None, large_mb: float = 5, cata
         name = PurePosixPath(r).name
         try:
             meta, _ = split_frontmatter(text)
-        except WikiError as e:
+        except StashError as e:
             meta = {}
             if in_scope(r):
                 missing_fm.append({"path": r, "error": str(e)})
@@ -61,7 +61,7 @@ def lint(store: WikiStore, project: str | None = None, large_mb: float = 5, cata
         if in_scope(r):
             for s in find_secrets(text):
                 secrets.append({"path": r, "match": s})
-        for m in WIKILINK_RE.finditer(CODE_RE.sub("", text)):
+        for m in LINK_RE.finditer(CODE_RE.sub("", text)):
             target = m.group(2).strip()
             if exists(target) and is_generated(r):
                 continue  # catalog/log link to everything – do not count as an incoming link

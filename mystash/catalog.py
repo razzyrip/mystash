@@ -13,9 +13,9 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 
-from .store import HEADING_RE, SPECIAL_PAGES, WikiError, WikiStore, split_frontmatter
+from .store import HEADING_RE, SPECIAL_PAGES, StashError, StashStore, split_frontmatter
 
-WIKILINK_RE = re.compile(r"(!?)\[\[([^\]|#^\\]+)(?:\\?[#^][^\]|]*)?(?:\\?\|[^\]]*)?\]\]")
+LINK_RE = re.compile(r"(!?)\[\[([^\]|#^\\]+)(?:\\?[#^][^\]|]*)?(?:\\?\|[^\]]*)?\]\]")
 CODE_RE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 WORD_RE = re.compile(r"[a-z0-9_]+")
 
@@ -94,7 +94,7 @@ class PageInfo:
 
 
 class Catalog:
-    def __init__(self, store: WikiStore):
+    def __init__(self, store: StashStore):
         self.store = store
         self._lock = threading.Lock()
         self._sig: tuple | None = None
@@ -118,7 +118,7 @@ class Catalog:
     def _parse(rel: str, text: str) -> PageInfo:
         try:
             meta, body = split_frontmatter(text)
-        except WikiError:
+        except StashError:
             meta, body = None, text
         meta = meta or {}
 
@@ -135,7 +135,7 @@ class Catalog:
                 headings.append((len(m.group(1)), m.group(2).strip(), i + offset))
                 if title is None and len(m.group(1)) == 1:
                     title = m.group(2).strip()
-        links = [m.group(2).strip() for m in WIKILINK_RE.finditer(CODE_RE.sub("", body)) if not m.group(1)]
+        links = [m.group(2).strip() for m in LINK_RE.finditer(CODE_RE.sub("", body)) if not m.group(1)]
         return PageInfo(
             path=rel, title=str(meta.get("title") or title or PurePosixPath(rel).stem),
             type=str(meta["type"]) if meta.get("type") else None,

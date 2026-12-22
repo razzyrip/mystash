@@ -15,10 +15,10 @@ the fix for each problem.
 | Install fails with a certificate error (company network) | the installer retries with your system certificates; if it still fails set `SSL_CERT_FILE` to your company CA bundle |
 | `401 Missing or invalid token` | tokens are on – use `mystash install --join <url> --token <token>` or ask the admin for a token |
 | `421 Invalid Host header` on `/mcp` | local mode accepts only `127.0.0.1`/`localhost`; add other names to `MYSTASH_ALLOWED_HOSTS` |
-| Write rejected: "similar page already exists" | extend the suggested page (`wiki_append_section`) or pass `allow_duplicate_reason` |
+| Write rejected: "similar page already exists" | extend the suggested page (`stash_append_section`) or pass `allow_duplicate_reason` |
 | Website shows "not generated yet" | `mystash setup --web` (needs Node.js 20+) |
 | Search finds only exact words | `mystash setup --search` installs qmd semantic search |
-| A change went wrong | ask the assistant: *"restore checkout.md to yesterday's version"* (`wiki_history` + `wiki_restore`) |
+| A change went wrong | ask the assistant: *"restore checkout.md to yesterday's version"* (`stash_history` + `stash_restore`) |
 
 ## Service commands
 

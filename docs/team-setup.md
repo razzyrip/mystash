@@ -31,7 +31,7 @@ Revoke a token by deleting its line from `tokens.yaml` (the hub reloads it autom
 
 ```sh
 curl -LsSf https://raw.githubusercontent.com/razzyrip/mystash/main/install.sh \
-  | sh -s -- --join http://wiki.example.com:8800 --token <their-token>
+  | sh -s -- --join http://stash.example.com:8800 --token <their-token>
 ```
 
 (Windows: run `install.ps1` the same way, then `mystash install --join … --token …`.)
@@ -48,7 +48,7 @@ No local server runs; the assistants talk to the team hub through `mystash mcp`.
 Inside a trusted LAN plain HTTP works. Anywhere else put a reverse proxy with TLS in front (Caddy example):
 
 ```
-wiki.example.com {
+stash.example.com {
     reverse_proxy /api/* 127.0.0.1:8800
     reverse_proxy /mcp* 127.0.0.1:8800
     reverse_proxy /client/* 127.0.0.1:8800

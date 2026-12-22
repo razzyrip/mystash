@@ -9,7 +9,7 @@ import subprocess
 import threading
 from pathlib import Path
 
-from .store import WikiError, WikiStore
+from .store import StashError, StashStore
 
 _GIT_ID = ["-c", "user.name=mystash", "-c", "user.email=mystash@localhost"]
 
@@ -64,10 +64,10 @@ class History:
         cmd = ["git", f"--git-dir={self.git_dir}", "show", f"{snapshot}:{rel}"]
         res = subprocess.run(cmd, capture_output=True)
         if res.returncode != 0:
-            raise WikiError(f"Snapshot {snapshot} does not contain {rel}.")
+            raise StashError(f"Snapshot {snapshot} does not contain {rel}.")
         return res.stdout
 
-    def restore(self, store: WikiStore, rel: str, snapshot: str, author: str) -> dict:
+    def restore(self, store: StashStore, rel: str, snapshot: str, author: str) -> dict:
         page = store.read(rel)
         old = self.show(page["path"], snapshot).decode("utf-8")
         result = store.write(page["path"], old, author, f"restored from snapshot {snapshot}", action="restore")

@@ -1,6 +1,6 @@
-from mystash.admin import fix_embeds, import_wiki
+from mystash.admin import fix_embeds, import_notes
 from mystash.lint import lint
-from mystash.store import WikiStore
+from mystash.store import StashStore
 
 
 def _write(root, rel, text):
@@ -16,7 +16,7 @@ def test_lint_finds_problems(tmp_path):
     _write(tmp_path, "projects/p/Orphan.md", "---\nstatus: draft\n---\npassword: Secret123\n")
     _write(tmp_path, "projects/p/attachments/shot.png", b"x")
     _write(tmp_path, "projects/p/attachments/unused.png", b"x")
-    r = lint(WikiStore(tmp_path))
+    r = lint(StashStore(tmp_path))
     assert [b["link"] for b in r["broken_links"]] == ["missing-page"]
     assert [b["link"] for b in r["unmapped_links"]] == ["MissingScreen"]
     assert r["orphans"] == ["projects/p/Orphan.md"]
@@ -31,7 +31,7 @@ def test_fix_embeds_rewrites_only_ambiguous(tmp_path):
     _write(tmp_path, "projects/p/games/a/02-main.png", b"x")
     _write(tmp_path, "projects/p/games/b/02-main.png", b"x")
     _write(tmp_path, "projects/p/games/a/unique.png", b"x")
-    changes = fix_embeds(WikiStore(tmp_path))
+    changes = fix_embeds(StashStore(tmp_path))
     assert len(changes) == 1
     text = (tmp_path / "projects/p/games/a/a.md").read_text()
     assert text == "![[projects/p/games/a/02-main.png|300]] ![[unique.png]]\n"
@@ -42,7 +42,7 @@ def test_import_skips_obsidian_workspace(tmp_path):
     _write(src, "index.md", "# i\n")
     _write(src, ".obsidian/app.json", "{}")
     _write(src, ".obsidian/workspace.json", "{}")
-    dest = import_wiki(src, tmp_path / "content", "shop")
+    dest = import_notes(src, tmp_path / "content", "shop")
     assert (dest / "index.md").exists() and (dest / ".obsidian/app.json").exists()
     assert not (dest / ".obsidian/workspace.json").exists()
 
@@ -50,5 +50,5 @@ def test_import_skips_obsidian_workspace(tmp_path):
 def test_lint_ignores_links_from_generated_pages(tmp_path):
     _write(tmp_path, "projects/p/log.md", "[[projects/p/ga/runs/old-run]] [[GoneScreen]]\n")
     _write(tmp_path, "projects/p/A.md", "---\ntype: x\n---\n[[projects/p/log]]\n")
-    r = lint(WikiStore(tmp_path))
+    r = lint(StashStore(tmp_path))
     assert r["broken_links"] == [] and r["unmapped_links"] == []

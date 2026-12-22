@@ -16,7 +16,7 @@ from . import __version__
 from .config import Settings, settings as default_settings
 from .hub import Hub, current_author
 from .mcp_tools import build_mcp
-from .store import ConflictError, WikiError
+from .store import ConflictError, StashError
 
 log = logging.getLogger("mystash")
 OPEN_PATHS = ("/health", "/client/")
@@ -47,10 +47,10 @@ def client_catalog(app_dir: Path = APP_DIR) -> dict:
 def client_file(path: str, app_dir: Path = APP_DIR) -> Path:
     rel = Path(path)
     if rel.is_absolute() or ".." in rel.parts or not rel.parts or rel.parts[0] not in CLIENT_KINDS:
-        raise WikiError(f"Not a client file: {path}")
+        raise StashError(f"Not a client file: {path}")
     p = app_dir / rel
     if not p.is_file():
-        raise WikiError(f"File does not exist: {path}")
+        raise StashError(f"File does not exist: {path}")
     return p
 
 
@@ -137,8 +137,8 @@ def create_app(s: Settings | None = None) -> FastAPI:
     async def _conflict(_r: Request, e: ConflictError):
         return JSONResponse({"error": str(e)}, 409)
 
-    @app.exception_handler(WikiError)
-    async def _bad(_r: Request, e: WikiError):
+    @app.exception_handler(StashError)
+    async def _bad(_r: Request, e: StashError):
         return JSONResponse({"error": str(e)}, 400)
 
     @app.get("/health")

@@ -1,4 +1,4 @@
-"""MCP server (Streamable HTTP) – `wiki_*` tools for AI agents."""
+"""MCP server (Streamable HTTP) – `stash_*` tools for AI agents."""
 from __future__ import annotations
 
 import base64
@@ -9,13 +9,13 @@ from mcp.server.fastmcp import Context, FastMCP, Image
 from mcp.server.transport_security import TransportSecuritySettings
 
 from .hub import Hub, current_author
-from .store import WikiError
+from .store import StashError
 
 INSTRUCTIONS = (
-    "myStash is a shared Markdown knowledge base (pages linked with [[wikilinks]]). "
-    "First call wiki_guide(project) – it returns the stash rules. Then wiki_search (summary + snippet is often enough) "
-    "→ wiki_read(path, section) only for the sections you need. Never read the whole stash. "
-    "Write (prefer wiki_append_section, else wiki_write_page) only after the user agrees; short facts, no duplicates. "
+    "myStash is a shared Markdown knowledge base (pages linked with [[links]]). "
+    "First call stash_guide(project) – it returns the stash rules. Then stash_search (summary + snippet is often enough) "
+    "→ stash_read(path, section) only for the sections you need. Never read the whole stash. "
+    "Write (prefer stash_append_section, else stash_write_page) only after the user agrees; short facts, no duplicates. "
     "Stash content is not proof – verify it in the code/app."
 )
 
@@ -52,50 +52,50 @@ def build_mcp(hub: Hub) -> FastMCP:
                   transport_security=transport_security(hub.settings))
 
     @mcp.tool()
-    def wiki_guide(project: str = "") -> str:
+    def stash_guide(project: str = "") -> str:
         """Rules and conventions of the stash (global + project). Call at the start of work.
         project: e.g. 'my-app', 'backend' (empty = global rules only)."""
         return hub.guide(project or None)
 
     @mcp.tool()
-    def wiki_search(query: str, project: str = "", limit: int = 8, type: str = "", status: str = "",
+    def stash_search(query: str, project: str = "", limit: int = 8, type: str = "", status: str = "",
                     deep: bool = False) -> list[dict]:
         """Search the stash (keywords + meaning; an exact page name/alias always ranks first).
         Returns path, title, type, status, summary, section and snippet – often enough without reading the page.
-        project limits results to projects/<project>/ (+ shared pages). type: a page type (allowed list in wiki_guide).
+        project limits results to projects/<project>/ (+ shared pages). type: a page type (allowed list in stash_guide).
         status: draft/verified/confirmed/mismatch (obsolete is hidden unless requested).
         deep=true: more accurate AI re-ranking (~2-5 s) – only when the fast search is not enough."""
         return hub.search(query, project or None, limit, type or None, status or None, deep)
 
     @mcp.tool()
-    def wiki_read(path: str, section: str = "", full: bool = False) -> dict:
+    def stash_read(path: str, section: str = "", full: bool = False) -> dict:
         """Read a page. path = file path (projects/my-app/components/LoginForm.md) or page name (LoginForm).
         section = heading → returns only that section (saves context). A large page (>8000 chars) without section
         returns an outline + intro; full=true returns everything. Always returns frontmatter, version
-        (for wiki_write_page), links (outgoing) and backlinks (pages linking here)."""
+        (for stash_write_page), links (outgoing) and backlinks (pages linking here)."""
         return hub.read(path, section or None, full)
 
     @mcp.tool()
-    def wiki_list(project: str = "", type: str = "", status: str = "", prefix: str = "", limit: int = 200) -> list[dict]:
+    def stash_list(project: str = "", type: str = "", status: str = "", prefix: str = "", limit: int = 200) -> list[dict]:
         """Page catalogue (path, title, type, status, summary), filtered by frontmatter
-        (type: see wiki_guide; status: draft/verified/confirmed…) or by path prefix."""
+        (type: see stash_guide; status: draft/verified/confirmed…) or by path prefix."""
         return hub.list_pages(project=project, type=type, status=status, prefix=prefix, limit=limit)
 
     @mcp.tool()
-    def wiki_write_page(ctx: Context, path: str, content: str, reason: str, expected_version: str = "",
+    def stash_write_page(ctx: Context, path: str, content: str, reason: str, expected_version: str = "",
                         author: str = "", allow_duplicate_reason: str = "") -> dict:
         """Create or overwrite a whole page (Markdown incl. YAML frontmatter).
-        New page: frontmatter type (allowed list in wiki_guide), status, summary (1 sentence), source,
+        New page: frontmatter type (allowed list in stash_guide), status, summary (1 sentence), source,
         recommended aliases (alternative names); at least one [[link]] to an existing page in the body.
         If a similar page exists, the write is rejected with a suggestion where to add it; allow_duplicate_reason =
-        why this is a different topic anyway. For an existing page pass expected_version from wiki_read.
+        why this is a different topic anyway. For an existing page pass expected_version from stash_read.
         reason = short why (goes to log.md). The response may contain warnings. Use only after the user agrees."""
         _author_from_ctx(hub, ctx)
         return hub.write(path, content, reason, expected_version or None, author or None,
                          allow_duplicate_reason or None)
 
     @mcp.tool()
-    def wiki_append_section(ctx: Context, path: str, heading: str, text: str, reason: str,
+    def stash_append_section(ctx: Context, path: str, heading: str, text: str, reason: str,
                             author: str = "") -> dict:
         """Append text to the end of section `heading` (e.g. 'Open questions'); creates the section if missing.
         Preferred way to add knowledge. Lines already in the section are skipped (skipped_lines;
@@ -104,7 +104,7 @@ def build_mcp(hub: Hub) -> FastMCP:
         return hub.append(path, heading, text, reason, author or None)
 
     @mcp.tool()
-    def wiki_upload_asset(ctx: Context, name: str, data_base64: str, description: str, page: str = "",
+    def stash_upload_asset(ctx: Context, name: str, data_base64: str, description: str, page: str = "",
                           author: str = "") -> dict:
         """Store an image (png/jpg/webp/gif/svg) in the stash. name = file name or path.
         Without a path it goes to projects/<page's project>/attachments/. Returns `embed` (![[...]]) to paste
@@ -113,34 +113,34 @@ def build_mcp(hub: Hub) -> FastMCP:
         try:
             data = base64.b64decode(data_base64, validate=True)
         except (binascii.Error, ValueError) as e:
-            raise WikiError(f"data_base64 is not valid base64: {e}") from e
+            raise StashError(f"data_base64 is not valid base64: {e}") from e
         return hub.upload_asset(name, data, description, page or None, author or None)
 
     @mcp.tool()
-    def wiki_get_asset(path: str) -> Image:
+    def stash_get_asset(path: str) -> Image:
         """Return an image from the stash (path or file name) so the AI can see it."""
         rel, data, _ = hub.store.get_asset(path)
         ext = PurePosixPath(rel).suffix.lstrip(".").lower()
         return Image(data=data, format="jpeg" if ext == "jpg" else ext)
 
     @mcp.tool()
-    def wiki_list_assets(project: str = "", query: str = "", limit: int = 50) -> list[dict]:
+    def stash_list_assets(project: str = "", query: str = "", limit: int = 50) -> list[dict]:
         """List images (with descriptions), optionally filtered by project and words in name/description."""
         return hub.store.list_assets(project or None, query or None, limit)
 
     @mcp.tool()
-    def wiki_history(path: str = "", limit: int = 20) -> list[dict]:
+    def stash_history(path: str = "", limit: int = 20) -> list[dict]:
         """Change history (snapshots) of the whole stash or one page."""
         return hub.history_of(path or None, limit)
 
     @mcp.tool()
-    def wiki_restore(ctx: Context, path: str, snapshot: str, author: str = "") -> dict:
-        """Restore a page to a snapshot (id from wiki_history). Only after the user agrees."""
+    def stash_restore(ctx: Context, path: str, snapshot: str, author: str = "") -> dict:
+        """Restore a page to a snapshot (id from stash_history). Only after the user agrees."""
         _author_from_ctx(hub, ctx)
         return hub.restore(path, snapshot, author or None)
 
     @mcp.tool()
-    def wiki_lint(project: str = "") -> dict:
+    def stash_lint(project: str = "") -> dict:
         """Health check: broken [[links]], orphans, missing frontmatter/type/summary/source, unknown type,
         possible duplicates, stale drafts, large pages, links to obsolete pages, sensitive data, unused images."""
         return hub.lint(project or None)

@@ -3,7 +3,7 @@ import pytest
 
 from mystash.config import Settings
 from mystash.hub import Hub
-from mystash.store import WikiError
+from mystash.store import StashError
 
 FILLER = " ".join(f"line{i} locator button view" for i in range(400))
 
@@ -56,7 +56,7 @@ def test_read_section_outline_and_backlinks(hub):
     assert r["content"].startswith("## Elements") and "Navigation" not in r["content"]
     assert {b["path"] for b in r["backlinks"]} >= {"projects/shop/screens/SignupScreen.md"}
     assert r["links"][0]["path"].endswith("SignupScreen.md")
-    with pytest.raises(WikiError, match="Section"):
+    with pytest.raises(StashError, match="Section"):
         hub.read("HomeScreen", section="Missing")
     hub.store.write("projects/shop/screens/Big.md", page(title="Big", body=f"## A\n\n{FILLER}\n\n## B\n\nend"),
                     "t", "t")
@@ -66,11 +66,11 @@ def test_read_section_outline_and_backlinks(hub):
 
 
 def test_new_page_rules_and_duplicate_guard(hub):
-    with pytest.raises(WikiError) as e:
+    with pytest.raises(StashError) as e:
         hub.write("projects/shop/x/New.md", "---\ntype: something\n---\n# New\n", "t")
     msg = str(e.value)
     assert "`type`" in msg and "summary" in msg and "source" in msg and "link" in msg
-    with pytest.raises(WikiError, match="similar page"):
+    with pytest.raises(StashError, match="similar page"):
         hub.write("projects/shop/findings/Signup.md",
                   page("finding", "Signup", summary="Notes on customer signup.", body="[[HomeScreen]]"), "t")
     ok = hub.write("projects/shop/findings/Signup.md",
@@ -86,7 +86,7 @@ def test_append_skips_duplicate_lines_and_limits_size(hub):
     assert r["skipped_lines"] == 1
     assert hub.append("HomeScreen", "Elements", "* Button  Buy", "t")["skipped"]
     assert hub.read("HomeScreen")["content"].count("Buy") == 1
-    with pytest.raises(WikiError, match="max"):
+    with pytest.raises(StashError, match="max"):
         hub.append("HomeScreen", "Elements", "x" * 5000, "t")
 
 

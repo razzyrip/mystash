@@ -15,27 +15,27 @@ from .metrics import Metrics, timed
 from .catalog import Catalog, is_generated, section_of
 from .rebuild import Rebuilder
 from .search import Searcher
-from .store import SPECIAL_PAGES, WikiError, WikiStore, split_frontmatter
+from .store import SPECIAL_PAGES, StashError, StashStore, split_frontmatter
 
 log = logging.getLogger(__name__)
 current_author: contextvars.ContextVar[str | None] = contextvars.ContextVar("current_author", default=None)
 
-BIG_PAGE = 8000          # chars – wiki_read returns larger pages as an outline
+BIG_PAGE = 8000          # chars – stash_read returns larger pages as an outline
 WARN_PAGE_BYTES = 12000  # bytes – "split the page" warning
 MAX_APPEND = 4000        # chars per append
 
 TOOLS_HINT = """
 ## How to work with myStash (MCP tools)
-1. `wiki_search(query, project)` – find pages; each result has `summary`, `section` and `snippet` – often enough.
+1. `stash_search(query, project)` – find pages; each result has `summary`, `section` and `snippet` – often enough.
    An exact name (LoginScreen, alias) always comes first. Filters `type`, `status`; `deep=true` = slower rerank.
-2. `wiki_read(path, section)` – read only the section you need; a large page without `section` returns an outline.
+2. `stash_read(path, section)` – read only the section you need; a large page without `section` returns an outline.
    Also returns `version`, `links` and `backlinks`.
-3. Change: `wiki_append_section` (append – preferred; duplicate lines are skipped) or `wiki_write_page`
+3. Change: `stash_append_section` (append – preferred; duplicate lines are skipped) or `stash_write_page`
    with `expected_version`. Always show the proposal to the user first and write only after approval.
 4. New page: frontmatter `type` (controlled list), `status`, `summary` (1 sentence), `source`, ideally `aliases`;
    at least 1 `[[link]]` to an existing page. If a similar page exists, the hub rejects the write and suggests extending it.
-5. Image: REST `POST /api/assets` (curl, see the mystash-capture skill) or `wiki_upload_asset` (small files).
-6. `wiki_history` / `wiki_restore` – history and rollback. `wiki_lint` – health check.
+5. Image: REST `POST /api/assets` (curl, see the mystash-capture skill) or `stash_upload_asset` (small files).
+6. `stash_history` / `stash_restore` – history and rollback. `stash_lint` – health check.
 """
 
 
@@ -49,7 +49,7 @@ class Hub:
         self.settings = settings
         settings.content.mkdir(parents=True, exist_ok=True)
         self.metrics = Metrics()
-        self.store = WikiStore(settings.content, settings.max_asset_mb)
+        self.store = StashStore(settings.content, settings.max_asset_mb)
         self.history = History(settings.history_dir, settings.content)
         self.catalog = Catalog(self.store)
         self.searcher = Searcher(self.store, settings.qmd_url, settings.qmd_bin, settings.qmd_collection,
@@ -131,7 +131,7 @@ class Hub:
             text = section_of(content, section)
             if text is None:
                 heads = [h for _, h, _ in info.headings] if info else []
-                raise WikiError(f"Section '{section}' not found on page {rel}. Sections: {heads[:40]}")
+                raise StashError(f"Section '{section}' not found on page {rel}. Sections: {heads[:40]}")
             return {**out, "section": section, "content": text}
         if full or len(content) <= BIG_PAGE or info is None:
             return {**out, "content": content}
@@ -144,8 +144,8 @@ class Hub:
         intro = "\n".join(lines[info.fm_lines:max(first, info.fm_lines)]).strip()[:1500]
         return {**out, "summary": info.summary, "chars": len(content), "outline": outline, "intro": intro,
                 "content": None,
-                "note": f"The page has {len(content)} chars – read only the section you need: wiki_read(path, section=...) "
-                        "or the whole page: wiki_read(path, full=true)."}
+                "note": f"The page has {len(content)} chars – read only the section you need: stash_read(path, section=...) "
+                        "or the whole page: stash_read(path, full=true)."}
 
     @timed("other")
     def list_pages(self, **kw) -> list[dict]:
@@ -175,15 +175,15 @@ class Hub:
         if has_pages and not any(self.catalog.resolve_link(l) for l in info.links):
             problems.append("missing a `[[link]]` to an existing page (e.g. the parent topic)")
         if problems:
-            raise WikiError(f"New page {rel} does not meet the myStash rules:\n- " + "\n- ".join(problems)
-                            + "\nSee wiki_guide (AGENTS.md) and templates/.")
+            raise StashError(f"New page {rel} does not meet the myStash rules:\n- " + "\n- ".join(problems)
+                            + "\nSee stash_guide (AGENTS.md) and templates/.")
         if allow_duplicate_reason and allow_duplicate_reason.strip():
             return
         similar = self.catalog.similar(rel, info.title, info.aliases, body, self.store.project_of(rel))
         if similar:
             cands = "\n".join(f"- {c['path']} – {c['title']} ({c['why']})" for c in similar)
-            raise WikiError(
-                f"A similar page already exists – do not create a duplicate, extend it instead (wiki_append_section):\n{cands}\n"
+            raise StashError(
+                f"A similar page already exists – do not create a duplicate, extend it instead (stash_append_section):\n{cands}\n"
                 "If it really is a different topic, send allow_duplicate_reason with an explanation.")
 
     def page_warnings(self, rel: str, content: str) -> list[str]:
@@ -191,7 +191,7 @@ class Hub:
             return []
         try:
             meta, _ = split_frontmatter(content)
-        except WikiError:
+        except StashError:
             return []
         meta = meta or {}
         w = []
@@ -223,7 +223,7 @@ class Hub:
     @timed("write")
     def append(self, path: str, heading: str, text: str, reason: str, author: str | None = None) -> dict:
         if len(text) > MAX_APPEND:
-            raise WikiError(f"The append has {len(text)} chars (max {MAX_APPEND}). Condense it to facts "
+            raise StashError(f"The append has {len(text)} chars (max {MAX_APPEND}). Condense it to facts "
                             "(bullets/table) or split it into more sections/pages.")
         who = self.author(author)
         res = self.store.append_section(path, heading, text, who, reason)
@@ -246,7 +246,7 @@ class Hub:
         if path:
             try:
                 rel = self.store.read(path)["path"]
-            except WikiError:
+            except StashError:
                 rel = path
         return self.history.log(rel, limit)
 

@@ -23,8 +23,8 @@ MESSAGES: dict[str, dict[str, str]] = {
     "q_home": {"en": "Where should your knowledge live?", "cs": "Kam ukládat znalosti?"},
     "home_hint": {"en": "Plain Markdown files – you can also open the folder in Obsidian.",
                   "cs": "Obyčejné Markdown soubory – složku můžeš otevřít i v Obsidianu."},
-    "q_url": {"en": "Address of the team stash (e.g. http://wiki.example.com:8800)",
-              "cs": "Adresa týmového stashe (např. http://wiki.firma.cz:8800)"},
+    "q_url": {"en": "Address of the team stash (e.g. http://stash.example.com:8800)",
+              "cs": "Adresa týmového stashe (např. http://stash.firma.cz:8800)"},
     "q_token": {"en": "Your access token (ask the stash admin)", "cs": "Tvůj přístupový token (dá ti ho správce stashe)"},
     "q_clients": {"en": "Which AI assistants should get access?", "cs": "Které AI asistenty připojit?"},
     "clients_hint": {"en": "Found on this computer are pre-selected. Type numbers to toggle (e.g. 2 5), "

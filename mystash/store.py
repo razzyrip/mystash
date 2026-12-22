@@ -31,11 +31,11 @@ ASSET_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
 from .rules import META_DIR, RulesFile  # noqa: E402
 
 
-class WikiError(ValueError):
+class StashError(ValueError):
     """Input error – returned to the client (AI agent) as a readable message."""
 
 
-class ConflictError(WikiError):
+class ConflictError(StashError):
     """The page was changed by someone else in the meantime."""
 
 
@@ -61,9 +61,9 @@ def split_frontmatter(text: str) -> tuple[dict | None, str]:
     try:
         meta = yaml.safe_load(m.group(1)) or {}
     except yaml.YAMLError as e:
-        raise WikiError(f"Invalid YAML frontmatter: {e}") from e
+        raise StashError(f"Invalid YAML frontmatter: {e}") from e
     if not isinstance(meta, dict):
-        raise WikiError("Frontmatter must be a YAML mapping (key: value).")
+        raise StashError("Frontmatter must be a YAML mapping (key: value).")
     return meta, text[m.end():]
 
 
@@ -80,7 +80,7 @@ def find_secrets(text: str) -> list[str]:
     return hits
 
 
-class WikiStore:
+class StashStore:
     def __init__(self, root: Path, max_asset_mb: float = 10):
         self.root = Path(root).resolve()
         self.max_asset_bytes = int(max_asset_mb * 1024 * 1024)
@@ -90,16 +90,16 @@ class WikiStore:
     # ---------- paths ----------
     def resolve(self, rel: str, allow_meta: bool = False) -> Path:
         if not rel or not isinstance(rel, str):
-            raise WikiError("Missing path.")
+            raise StashError("Missing path.")
         rel = rel.strip().replace("\\", "/").lstrip("/")
         parts = PurePosixPath(rel).parts
         if not parts or any(p in ("..", "") for p in parts):
-            raise WikiError(f"Invalid path: {rel}")
+            raise StashError(f"Invalid path: {rel}")
         if not allow_meta and any(p.startswith(".") for p in parts):
-            raise WikiError(f"Hidden files/folders are not allowed: {rel}")
+            raise StashError(f"Hidden files/folders are not allowed: {rel}")
         p = (self.root / Path(*parts)).resolve()
         if p != self.root and self.root not in p.parents:
-            raise WikiError(f"Path outside the stash: {rel}")
+            raise StashError(f"Path outside the stash: {rel}")
         return p
 
     def rel(self, p: Path) -> str:
@@ -147,13 +147,13 @@ class WikiStore:
             if len(matches) == 1:
                 p = self.root / matches[0]
             elif matches:
-                raise WikiError(f"Page '{rel}' is ambiguous, specify the path: {matches[:10]}")
+                raise StashError(f"Page '{rel}' is ambiguous, specify the path: {matches[:10]}")
             else:
-                raise WikiError(f"Page does not exist: {rel}")
+                raise StashError(f"Page does not exist: {rel}")
         text = p.read_text(encoding="utf-8")
         try:
             meta, _ = split_frontmatter(text)
-        except WikiError:
+        except StashError:
             meta = None
         return {"path": self.rel(p), "version": version_of(text), "frontmatter": meta or {}, "content": text}
 
@@ -167,7 +167,7 @@ class WikiStore:
                 continue
             try:
                 meta, _ = split_frontmatter(p.read_text(encoding="utf-8"))
-            except (WikiError, UnicodeDecodeError):
+            except (StashError, UnicodeDecodeError):
                 meta = None
             meta = meta or {}
             if type and str(meta.get("type")) != type:
@@ -184,17 +184,17 @@ class WikiStore:
         meta, body = split_frontmatter(content)
         name = PurePosixPath(rel).name
         if meta is None and is_new and name not in SPECIAL_PAGES:
-            raise WikiError(
+            raise StashError(
                 "A new page must start with YAML frontmatter containing a `type` field "
-                "(see templates/ and wiki_guide)."
+                "(see templates/ and stash_guide)."
             )
         if meta is not None and is_new and name not in SPECIAL_PAGES and not meta.get("type"):
-            raise WikiError("Frontmatter of a new page must contain `type`.")
+            raise StashError("Frontmatter of a new page must contain `type`.")
         if is_new and self.rules.get().is_blocked(rel, meta):
-            raise WikiError(self.rules.get().blocked_message())
+            raise StashError(self.rules.get().blocked_message())
         secrets = find_secrets(content)
         if secrets:
-            raise WikiError(f"Content looks like sensitive data (password/token), write rejected: {secrets[:3]}")
+            raise StashError(f"Content looks like sensitive data (password/token), write rejected: {secrets[:3]}")
         return meta, body
 
     def _atomic_write(self, p: Path, data: bytes) -> None:
@@ -220,7 +220,7 @@ class WikiStore:
                 if current != expected_version:
                     raise ConflictError(
                         f"Page {rel} was changed by someone else (version {current}, expected {expected_version}). "
-                        "Read it again (wiki_read) and reapply your change."
+                        "Read it again (stash_read) and reapply your change."
                     )
             meta, body = self._validate_page(rel, content, is_new=not exists)
             if meta is not None:
@@ -320,11 +320,11 @@ class WikiStore:
             rel = f"{folder}/{rel.strip('/')}"
         p = self.resolve(rel)
         if p.suffix.lower() not in ASSET_EXT:
-            raise WikiError(f"Unsupported file type {p.suffix}; allowed: {sorted(ASSET_EXT)}")
+            raise StashError(f"Unsupported file type {p.suffix}; allowed: {sorted(ASSET_EXT)}")
         if len(data) > self.max_asset_bytes:
-            raise WikiError(f"File is too large ({len(data) // 1024} kB), limit {self.max_asset_bytes // 1024} kB.")
+            raise StashError(f"File is too large ({len(data) // 1024} kB), limit {self.max_asset_bytes // 1024} kB.")
         if not description.strip():
-            raise WikiError("An image must have a description – AI agents use it to find the image later.")
+            raise StashError("An image must have a description – AI agents use it to find the image later.")
         with self._lock:
             existed = p.exists()
             self._atomic_write(p, data)
@@ -339,17 +339,17 @@ class WikiStore:
     def get_asset(self, name: str) -> tuple[str, bytes, str]:
         try:
             p = self.resolve(name)
-        except WikiError:
+        except StashError:
             p = None
         if p is None or not p.is_file():
             matches = self.find_by_name(name, ASSET_EXT)
             if not matches:
-                raise WikiError(f"Image not found: {name}")
+                raise StashError(f"Image not found: {name}")
             if len(matches) > 1:
-                raise WikiError(f"Image '{name}' is ambiguous, specify the path: {matches[:10]}")
+                raise StashError(f"Image '{name}' is ambiguous, specify the path: {matches[:10]}")
             p = self.root / matches[0]
         if p.suffix.lower() not in ASSET_EXT:
-            raise WikiError(f"Not an image: {name}")
+            raise StashError(f"Not an image: {name}")
         mime = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
         return self.rel(p), p.read_bytes(), mime
 

@@ -51,7 +51,7 @@ def test_mcp_endpoint_lists_tools(client):
                         json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
     assert r.status_code == 200, r.text
     names = {t["name"] for t in r.json()["result"]["tools"]}
-    assert {"wiki_guide", "wiki_search", "wiki_read", "wiki_write_page", "wiki_append_section"} <= names
+    assert {"stash_guide", "stash_search", "stash_read", "stash_write_page", "stash_append_section"} <= names
 
 
 def test_auth_with_tokens(tmp_path):
@@ -87,16 +87,16 @@ def test_stdio_bridge_over_rest(client, monkeypatch):
 
     monkeypatch.setattr(bridge, "_http", fake_http)
     init = bridge._handle({"method": "initialize", "params": {"protocolVersion": "2025-06-18"}})
-    assert init["protocolVersion"] == "2025-06-18" and "wiki_guide" in init["instructions"]
+    assert init["protocolVersion"] == "2025-06-18" and "stash_guide" in init["instructions"]
     names = {t["name"] for t in bridge._handle({"method": "tools/list"})["tools"]}
-    assert {"wiki_search", "wiki_write_page"} <= names
-    w = bridge._handle({"method": "tools/call", "params": {"name": "wiki_write_page", "arguments": {
+    assert {"stash_search", "stash_write_page"} <= names
+    w = bridge._handle({"method": "tools/call", "params": {"name": "stash_write_page", "arguments": {
         "path": "projects/shop/domains/checkout.md", "content": PAGE, "reason": "bridge"}}})
     assert not w["isError"], w
     hits = bridge._handle({"method": "tools/call", "params": {
-        "name": "wiki_search", "arguments": {"query": "shopping cart", "project": "shop"}}})
+        "name": "stash_search", "arguments": {"query": "shopping cart", "project": "shop"}}})
     assert "checkout.md" in json.dumps(hits)
-    bad = bridge._handle({"method": "tools/call", "params": {"name": "wiki_read", "arguments": {"path": "nope"}}})
+    bad = bridge._handle({"method": "tools/call", "params": {"name": "stash_read", "arguments": {"path": "nope"}}})
     assert bad["isError"]
 
 

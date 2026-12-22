@@ -144,6 +144,6 @@ def test_connect_prints_client_config():
     from mystash.admin import client_config
     out = client_config("gemini-cli", "http://127.0.0.1:8800")
     assert '"mcpServers"' in out and '"mcp"' in out
-    remote = client_config("codex", "https://wiki.example.com", "tok")
-    assert 'MYSTASH_URL = "https://wiki.example.com"' in remote and 'MYSTASH_TOKEN = "tok"' in remote
+    remote = client_config("codex", "https://stash.example.com", "tok")
+    assert 'MYSTASH_URL = "https://stash.example.com"' in remote and 'MYSTASH_TOKEN = "tok"' in remote
     assert '"url": "http://127.0.0.1:8800/mcp"' in client_config("http", "http://127.0.0.1:8800")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """mystash-mcp – stdio MCP bridge to a myStash hub.
 
-AI clients start this as a local (stdio) MCP server; it forwards the `wiki_*` tools to the hub's REST
+AI clients start this as a local (stdio) MCP server; it forwards the `stash_*` tools to the hub's REST
 endpoints `/api/mcp/*`. Useful for clients that only speak stdio (e.g. Claude Desktop), for reaching a
 remote team hub through proxies that break streaming HTTP, and – via `mystash mcp` – for starting the
 local hub automatically when it is not running.

@@ -2,7 +2,7 @@ import shutil
 
 import pytest
 
-from mystash.store import ConflictError, WikiError, WikiStore
+from mystash.store import ConflictError, StashError, StashStore
 
 PAGE = "---\ntype: domain\nstatus: draft\n---\n# Checkout\n\n## Rules\n- A\n\n## Open questions\n- Q1\n"
 
@@ -12,7 +12,7 @@ def store(tmp_path):
     (tmp_path / "projects" / "shop").mkdir(parents=True)
     (tmp_path / "projects" / "shop" / "log.md").write_text("# log\n")
     (tmp_path / "log.md").write_text("# log\n")
-    return WikiStore(tmp_path)
+    return StashStore(tmp_path)
 
 
 def test_write_read_and_log(store):
@@ -27,19 +27,19 @@ def test_write_read_and_log(store):
 
 @pytest.mark.parametrize("bad", ["../x.md", "/../etc/passwd", "a/../../x.md", ".obsidian/app.md"])
 def test_rejects_unsafe_paths(store, bad):
-    with pytest.raises(WikiError):
+    with pytest.raises(StashError):
         store.write(bad, PAGE, "x", "y")
 
 
 def test_new_page_requires_type(store):
-    with pytest.raises(WikiError, match="frontmatter"):
+    with pytest.raises(StashError, match="frontmatter"):
         store.write("projects/shop/x.md", "# no frontmatter\n", "x", "y")
-    with pytest.raises(WikiError, match="type"):
+    with pytest.raises(StashError, match="type"):
         store.write("projects/shop/x.md", "---\nstatus: draft\n---\n# x\n", "x", "y")
 
 
 def test_rejects_secrets(store):
-    with pytest.raises(WikiError, match="sensitive"):
+    with pytest.raises(StashError, match="sensitive"):
         store.write("projects/shop/x.md", PAGE + "\npassword: Secret123\n", "x", "y")
     store.write("projects/shop/loc.md", PAGE + "\n| `password`: `//*[@resource-id='pwd']` |\n", "x", "y")
 
@@ -69,11 +69,11 @@ def test_assets_default_folder_and_ambiguity(store):
     assert store.get_asset("home.png")[1] == b"\x89PNG"
     assert store.list_assets(query="home screen")[0]["description"] == "Home screen"
     store.save_asset("projects/shop/other/home.png", b"x", "a", "other")
-    with pytest.raises(WikiError, match="ambiguous"):
+    with pytest.raises(StashError, match="ambiguous"):
         store.get_asset("home.png")
-    with pytest.raises(WikiError, match="description"):
+    with pytest.raises(StashError, match="description"):
         store.save_asset("x.png", b"x", "a", " ")
-    with pytest.raises(WikiError, match="Unsupported"):
+    with pytest.raises(StashError, match="Unsupported"):
         store.save_asset("x.exe", b"x", "a", "d")
 
 
@@ -105,7 +105,7 @@ def test_config_blocks_paths_and_types(store, path, content):
     (store.root / ".mystash").mkdir(parents=True, exist_ok=True)
     (store.root / ".mystash" / "config.yaml").write_text(
         "blocked_dirs: [runs, reviews]\nblocked_types: [test-run]\nblocked_hint: Keep reports in CI.\n")
-    with pytest.raises(WikiError, match="Keep reports in CI"):
+    with pytest.raises(StashError, match="Keep reports in CI"):
         store.write(path, content, "x", "y")
 
 

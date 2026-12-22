@@ -68,7 +68,7 @@ document.addEventListener('nav',add);add();})();</script>"""
 REFRESH = '<script src="/graph/refresh.js" defer></script>'
 
 LOG_RE = re.compile(r"^## \[(\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}))?\] (\S+) \| (.+?)\n((?:- .*\n?)*)", re.M)
-WIKILINK_RE = re.compile(r"\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]")
+LINK_RE = re.compile(r"\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]")
 
 
 def recent_changes(content: Path, limit: int = 15) -> list[dict]:
@@ -80,7 +80,7 @@ def recent_changes(content: Path, limit: int = 15) -> list[dict]:
         text = log.read_text(encoding="utf-8", errors="ignore")
         for order, m in enumerate(LOG_RE.finditer(text)):
             date, time, action, target, body = m.groups()
-            link = WIKILINK_RE.search(target)
+            link = LINK_RE.search(target)
             line = (body.strip().splitlines() or ["- "])[0][2:].strip()
             author = ""
             am = re.search(r"\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*$", line)

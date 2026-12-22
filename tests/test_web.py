@@ -8,7 +8,7 @@ def test_graph_page_attachments_and_sidebar_link(tmp_path):
     s = Settings()
     s.home = tmp_path
     (tmp_path / "public").mkdir()
-    (tmp_path / "public" / "index.html").write_text("<html><body><p>wiki</p></body></html>")
+    (tmp_path / "public" / "index.html").write_text("<html><body><p>stash</p></body></html>")
     page = tmp_path / "content" / "projects" / "shop" / "gallery.md"
     page.parent.mkdir(parents=True)
     page.write_text("![[projects/shop/attachments/a.png]]\n![caption](img/b.webp)\n![[a.png|200]]\n![x](https://x/c.png)\n[[Link]]\n")

@@ -37,7 +37,7 @@ import yaml
 
 from .config import settings
 from .state import write_state
-from .store import ASSET_EXT, WikiStore
+from .store import ASSET_EXT, StashStore
 
 PKG_DIR = Path(__file__).resolve().parent
 EMBED_RE = re.compile(r"(!?)\[\[([^\]|#]+)((?:#[^\]|]*)?(?:\|[^\]]*)?)\]\]")
@@ -46,7 +46,7 @@ CLIENTS = ("claude-code", "claude-desktop", "copilot-cli", "vscode", "gemini-cli
            "windsurf", "opencode", "codex", "http")
 
 
-def fix_embeds(store: WikiStore, dry_run: bool = False) -> list[tuple[str, str, str]]:
+def fix_embeds(store: StashStore, dry_run: bool = False) -> list[tuple[str, str, str]]:
     """Rewrite ambiguous attachment embeds to the full path from the stash root.
 
     With several files of the same name, Obsidian and Quartz may not pick the one next to the page.
@@ -80,7 +80,7 @@ def fix_embeds(store: WikiStore, dry_run: bool = False) -> list[tuple[str, str, 
     return changes
 
 
-def import_wiki(src: Path, content: Path, project: str) -> Path:
+def import_notes(src: Path, content: Path, project: str) -> Path:
     dest = content / "projects" / project
     if dest.exists() and any(dest.iterdir()):
         raise SystemExit(f"{dest} already exists and is not empty – import cancelled (nothing is overwritten).")
@@ -394,7 +394,7 @@ def main(argv: list[str] | None = None) -> int:
     from .hub import Hub
     hub = Hub(settings)
     if args.cmd == "import":
-        dest = import_wiki(args.src.expanduser(), settings.content, args.project)
+        dest = import_notes(args.src.expanduser(), settings.content, args.project)
         print(f"Imported into {dest}. Next: mystash fix-embeds && mystash rebuild")
     elif args.cmd == "fix-embeds":
         changes = fix_embeds(hub.store, args.dry_run)

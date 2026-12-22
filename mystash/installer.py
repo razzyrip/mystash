@@ -2,7 +2,7 @@
 
 Interactive by default; every question has a safe default (Enter). Non-interactive:
   mystash install --yes [--clients claude-code,gemini-cli] [--no-autostart] [--no-extras]
-  mystash install --yes --join https://wiki.example.com:8800 --token <token>
+  mystash install --yes --join https://stash.example.com:8800 --token <token>
   mystash install --yes --server            # team stash on this computer (binds to the network, tokens on)
 """
 from __future__ import annotations

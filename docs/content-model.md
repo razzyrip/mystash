@@ -1,10 +1,10 @@
 # Content model
 
-A stash is a folder of Markdown pages linked with `[[wikilinks]]` (Obsidian syntax).
+A stash is a folder of Markdown pages linked with `[[links]]` (Obsidian syntax).
 
 ```
 content/
-├── AGENTS.md              global rules – returned to every assistant by wiki_guide
+├── AGENTS.md              global rules – returned to every assistant by stash_guide
 ├── index.md               entry page
 ├── log.md                 change log (who, when, why) – written by the hub
 ├── shared/                knowledge used across projects (glossary, conventions…)
@@ -35,7 +35,7 @@ Related: [[checkout]] · [[CartService]]
 
 | Field | Required for new pages | Meaning |
 |---|---|---|
-| `type` | ✔ | one of the allowed types (see `wiki_guide`, configurable) |
+| `type` | ✔ | one of the allowed types (see `stash_guide`, configurable) |
 | `summary` | ✔ (10–300 chars) | one sentence – shown in search results, so agents often need nothing else |
 | `source` | ✔ | where the knowledge comes from (code, ticket, person + date) |
 | `status` | recommended | `draft` → `verified` / `confirmed` (by a human); `mismatch`, `obsolete` (hidden from search) |
@@ -55,12 +55,12 @@ Related: [[checkout]] · [[CartService]]
 | path in `blocked_dirs` or type in `blocked_types` | rejected with your `blocked_hint` |
 
 Existing pages can always be updated (warnings instead of errors), so you can clean up gradually.
-`mystash health` / `wiki_lint` list everything worth fixing.
+`mystash health` / `stash_lint` list everything worth fixing.
 
 ## Projects
 
 Create `projects/<name>/` with `AGENTS.md` (project rules – e.g. "only verified facts", naming), `index.md` and
-`log.md` – or just ask your assistant: *"create a project `billing` in my stash"*. `wiki_search(project=…)`
+`log.md` – or just ask your assistant: *"create a project `billing` in my stash"*. `stash_search(project=…)`
 then searches that project (plus shared pages). `mystash init --demo` adds a small example project.
 
 ## Editing by hand

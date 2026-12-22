@@ -1,7 +1,7 @@
 # myStash – shared knowledge base (schema)
 
-This file is the **global schema** of the stash. AI agents get it via `wiki_guide`, humans read it on the web.
-Pattern *LLM Wiki* (Karpathy): AI maintains the stash, humans read, review and approve it.
+This file is the **global schema** of the stash. AI agents get it via `stash_guide`, humans read it on the web.
+The AI maintains the stash, humans read, review and approve it.
 
 ## What is where
 
@@ -16,19 +16,19 @@ Pattern *LLM Wiki* (Karpathy): AI maintains the stash, humans read, review and a
 | `_health.md` | Generated nightly health report (broken links, duplicates, missing summaries, search quality…). |
 | `projects/<project>/catalog.md` | Generated list of the project's pages by type, with summaries. |
 
-## How AI works with the stash (MCP tools `wiki_*`)
+## How AI works with the stash (MCP tools `stash_*`)
 
-1. `wiki_guide(project)` – load the rules (this file + `projects/<project>/AGENTS.md`).
-2. `wiki_search(query, project)` – results include `summary`, `section` and `snippet`; **often enough without reading**.
+1. `stash_guide(project)` – load the rules (this file + `projects/<project>/AGENTS.md`).
+2. `stash_search(query, project)` – results include `summary`, `section` and `snippet`; **often enough without reading**.
    An exact page name or alias always ranks first. Filters `type`, `status`; `deep=true` only when the fast search is not enough.
-3. `wiki_read(path, section="Heading")` – read only the section you need. A large page (>8000 chars) without `section`
+3. `stash_read(path, section="Heading")` – read only the section you need. A large page (>8000 chars) without `section`
    returns an outline; `full=true` returns all of it. The response contains `links` and `backlinks` – follow them.
-   **Never read the whole stash.** Project overview: `projects/<project>/catalog.md` or `wiki_list`.
+   **Never read the whole stash.** Project overview: `projects/<project>/catalog.md` or `stash_list`.
 4. **Show new knowledge to the user first** (what, where, why) and write only after approval:
-   - extend an existing page → `wiki_append_section` (preferred; lines already in the section are skipped),
-   - new page → `wiki_write_page` (only if the topic really has no page), edits → with `expected_version`.
-5. Image → `POST /api/assets` (curl) or `wiki_upload_asset`; put the returned `embed` into the page.
-6. Every write is logged to `log.md` (who, when, why) and stored in history (`wiki_history`, `wiki_restore`).
+   - extend an existing page → `stash_append_section` (preferred; lines already in the section are skipped),
+   - new page → `stash_write_page` (only if the topic really has no page), edits → with `expected_version`.
+5. Image → `POST /api/assets` (curl) or `stash_upload_asset`; put the returned `embed` into the page.
+6. Every write is logged to `log.md` (who, when, why) and stored in history (`stash_history`, `stash_restore`).
 
 ## Write rules (enforced by the stash)
 
@@ -37,7 +37,7 @@ Pattern *LLM Wiki* (Karpathy): AI maintains the stash, humans read, review and a
 | A new page has a `type` from the allowed list, a `summary` (1 sentence, 10–300 chars) and a `source` | otherwise the write is rejected with a list of what is missing |
 | A new page links `[[...]]` to at least 1 existing page (parent domain/component/overview) | otherwise rejected – no orphans |
 | A similar page already exists (same name/alias, similar name or ~2/3 identical text) | rejected with the page to extend instead; exception only with `allow_duplicate_reason` (goes to the log) |
-| Append (`wiki_append_section`) max 4000 chars | longer is rejected – shorten / split |
+| Append (`stash_append_section`) max 4000 chars | longer is rejected – shorten / split |
 | Lines already present in the section | skipped (`skipped_lines`); all duplicate → `skipped`, nothing is written |
 | Old page without `summary`, with unknown type or > 12 kB | written, but `warnings` are returned – fix on the next edit |
 | Folder or type blocked in `.mystash/config.yaml` | rejected with the configured hint |
@@ -67,7 +67,7 @@ source: src/cart/CartService.ts, 2026-12-01
 ```
 `updated` and `updated_by` are filled in by the stash. Only `index.md`, `log.md`, `status.md`, `AGENTS.md`, `README.md`, `overview.md` may have no frontmatter.
 
-Default page types (the current list is always returned by `wiki_guide`; change it in `.mystash/config.yaml` –
+Default page types (the current list is always returned by `stash_guide`; change it in `.mystash/config.yaml` –
 `page_types` replaces the list, `extra_page_types` extends it):
 
 | type | What |

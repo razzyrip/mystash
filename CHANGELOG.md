@@ -2,7 +2,7 @@
 
 ## 0.1.0 – unreleased
 First public release.
-- Markdown knowledge base with MCP (12 `wiki_*` tools) and REST API; write validation, duplicate guard,
+- Markdown knowledge base with MCP (12 `stash_*` tools) and REST API; write validation, duplicate guard,
   secret filter, change log, snapshots and restore.
 - Guided installer (`install.sh` / `install.ps1` → `mystash install`) in English and Czech: autostart service
   (macOS, Linux, Windows), start on demand, automatic setup of Claude Code, Claude Desktop, GitHub Copilot (CLI,

@@ -179,7 +179,7 @@ One computer hosts the shared stash, everybody connects their assistants to it:
 ```sh
 mystash install --server            # on the host: network mode, tokens on, prints your admin token
 mystash add-token "Alice Smith"     # one token per person – the name goes into the change log
-mystash install --join http://wiki.example.com:8800 --token <token>   # each teammate
+mystash install --join http://stash.example.com:8800 --token <token>   # each teammate
 ```
 See [docs/team-setup.md](docs/team-setup.md) (HTTPS, backups).
 
@@ -189,7 +189,7 @@ See [docs/team-setup.md](docs/team-setup.md) (HTTPS, backups).
 [MCP tools](docs/mcp-tools.md) · [REST API](docs/rest-api.md) · [Configuration](docs/configuration.md) ·
 [Troubleshooting](docs/troubleshooting.md) · [Česky](README.cs.md)
 
-Inspired by Andrej Karpathy's *LLM Wiki* idea: the AI maintains the knowledge base, humans read, review and approve.
+Inspired by Andrej Karpathy's idea of an LLM-maintained knowledge base: the AI maintains the knowledge base, humans read, review and approve.
 
 ## Support the project
 

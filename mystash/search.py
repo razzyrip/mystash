@@ -18,7 +18,7 @@ import subprocess
 import httpx
 
 from .catalog import STATUS_WEIGHT, Catalog, PageInfo, fold, is_generated, is_nav, is_tool_doc, words
-from .store import WikiError, WikiStore
+from .store import StashError, StashStore
 
 log = logging.getLogger(__name__)
 _NORM = re.compile(r"[^a-z0-9]+")
@@ -41,7 +41,7 @@ def _norm(path: str) -> str:
 
 
 class Searcher:
-    def __init__(self, store: WikiStore, qmd_url: str, qmd_bin: str, collection: str,
+    def __init__(self, store: StashStore, qmd_url: str, qmd_bin: str, collection: str,
                  catalog: Catalog | None = None):
         self.store = store
         self.catalog = catalog or Catalog(store)
@@ -140,7 +140,7 @@ class Searcher:
     def search(self, query: str, project: str | None = None, limit: int = 8, type: str | None = None,
                status: str | None = None, deep: bool = False, include_meta: bool = False) -> list[dict]:
         if not query.strip():
-            raise WikiError("Empty query.")
+            raise StashError("Empty query.")
         fetch = min(60, max(limit * 6, 20))
         found: list[dict] = []
         engine = "none"

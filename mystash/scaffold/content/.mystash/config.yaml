@@ -4,7 +4,7 @@
 
 # Allowed page types (frontmatter `type`). Setting `page_types` REPLACES the default list:
 #   overview, domain, concept, component, flow, howto, reference, convention, decision, finding, incident
-# Format: type: short description (shown to AI agents in wiki_guide).
+# Format: type: short description (shown to AI agents in stash_guide).
 #
 # page_types:
 #   overview: overview of an area or project
