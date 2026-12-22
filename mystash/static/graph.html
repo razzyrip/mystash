@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph – myStash</title>
+<script>if (!/[?&]embed=1/.test(location.search)) { const r = document.createElement("script"); r.src = "/graph/refresh.js"; document.head.appendChild(r); }</script>
+<style>
+  :root { --bg:#161618; --panel:#1e1e21; --line:#2c2c30; --text:#dadadc; --muted:#8a8a90; --accent:#7b97aa; --hl:#a78bfa; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; overflow:hidden; }
+  #graph { position:absolute; inset:var(--hubbar,0px) 0 0 0; }
+  #panel { position:absolute; top:calc(12px + var(--hubbar,0px)); left:12px; bottom:12px; width:310px; overflow-x:hidden; background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow-y:auto; z-index:5; box-shadow:0 6px 24px #0008; }
+  #panel.hidden { display:none; }
+  .head { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .head a { color:var(--accent); text-decoration:none; font-weight:600; }
+  .head .sp { flex:1; }
+  .icon { background:none; border:0; color:var(--muted); cursor:pointer; font-size:16px; padding:2px 4px; }
+  .icon:hover { color:var(--text); }
+  details { border-bottom:1px solid var(--line); }
+  summary { cursor:pointer; padding:10px 14px; font-weight:600; list-style:none; user-select:none; }
+  summary::before { content:"›"; display:inline-block; width:14px; transition:transform .15s; color:var(--muted); }
+  details[open] > summary::before { transform:rotate(90deg); }
+  .body { padding:0 14px 12px; }
+  .row { display:flex; align-items:center; justify-content:space-between; margin:8px 0; gap:8px; }
+  .row label { flex:1; }
+  input[type=search], input[type=text], select { width:100%; background:#2a2a2e; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 9px; font:inherit; }
+  input[type=range] { width:100%; accent-color:var(--hl); }
+  .sw, .row label.sw { position:relative; width:38px; height:20px; flex:none; cursor:pointer; }
+  .sw input { opacity:0; width:0; height:0; }
+  .sw span { position:absolute; inset:0; background:#3a3a40; border-radius:20px; cursor:pointer; transition:.15s; }
+  .sw span::before { content:""; position:absolute; width:14px; height:14px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.15s; }
+  .sw input:checked + span { background:var(--hl); }
+  .sw input:checked + span::before { transform:translateX(18px); }
+  .slider label { display:block; color:var(--muted); font-size:12px; margin-top:8px; }
+  .legend { display:flex; flex-direction:column; gap:3px; margin-top:6px; }
+  .legend label { display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; padding:1px 0; }
+  .legend input[type=checkbox] { appearance:none; -webkit-appearance:none; margin:0; flex:none; width:15px; height:15px; border:1px solid #55555c; border-radius:4px; background:#2a2a2e; display:grid; place-content:center; cursor:pointer; }
+  .legend input[type=checkbox]:checked { background:var(--hl); border-color:var(--hl); }
+  .legend input[type=checkbox]:checked::after { content:"✓"; color:#111; font-size:11px; font-weight:700; line-height:1; }
+  .dot { width:10px; height:10px; border-radius:50%; flex:none; }
+  .grp { display:flex; gap:6px; margin:6px 0; align-items:center; }
+  .grp input[type=color] { width:30px; height:30px; border:0; background:none; padding:0; flex:none; }
+  button.btn { width:100%; background:#2a2a2e; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px; cursor:pointer; font:inherit; }
+  button.btn:hover { border-color:var(--hl); }
+  .hint { color:var(--muted); font-size:12px; }
+  #stats { padding:8px 14px; color:var(--muted); font-size:12px; }
+  #card { position:absolute; top:calc(12px + var(--hubbar,0px)); right:12px; bottom:12px; width:min(520px, 42vw); background:var(--panel); border:1px solid var(--line); border-radius:10px; z-index:6; display:none; flex-direction:column; box-shadow:0 6px 24px #0008; }
+  #card.on { display:flex; }
+  #card .ch { padding:12px 14px 0; border-bottom:1px solid var(--line); }
+  #card .ttl { display:flex; align-items:flex-start; gap:8px; }
+  #card h3 { margin:0; font-size:18px; flex:1; }
+  #card .path { color:var(--muted); font-size:12px; word-break:break-all; margin-top:2px; }
+  #card .tags span { display:inline-block; background:#2a2a2e; border-radius:4px; padding:1px 6px; margin:6px 4px 0 0; font-size:12px; color:var(--accent); cursor:pointer; }
+  #card .actions { display:flex; gap:6px; margin:10px 0; }
+  #card .actions > * { flex:1; text-align:center; }
+  #card a.btn { display:block; background:var(--hl); color:#111; border-radius:6px; padding:7px; text-decoration:none; font-weight:600; }
+  #card .tabs { display:flex; gap:4px; }
+  #card .tabs button { background:none; border:0; border-bottom:2px solid transparent; color:var(--muted); padding:8px 10px; cursor:pointer; font:inherit; }
+  #card .tabs button.on { color:var(--text); border-color:var(--hl); }
+  #card .cb { overflow-y:auto; padding:6px 16px 16px; flex:1; }
+  #card h4 { margin:14px 0 4px; font-size:12px; text-transform:uppercase; color:var(--muted); letter-spacing:.04em; }
+  #card ul.nb { list-style:none; margin:0; padding:0; }
+  #card ul.nb li { padding:3px 0; cursor:pointer; color:var(--accent); }
+  #card ul.nb li:hover { text-decoration:underline; }
+  #card ul.nb li.missing { color:#c26b6b; }
+  .doc { line-height:1.55; }
+  .doc h1 { font-size:20px; } .doc h2 { font-size:17px; margin-top:20px; } .doc h3 { font-size:15px; }
+  .doc a { color:var(--accent); } .doc a.internal { color:var(--hl); text-decoration:none; } .doc a.internal:hover { text-decoration:underline; }
+  .doc code { background:#2a2a2e; border-radius:4px; padding:1px 4px; font-size:12.5px; }
+  .doc pre { background:#111113; padding:10px; border-radius:6px; overflow-x:auto; } .doc pre code { background:none; padding:0; }
+  .doc table { border-collapse:collapse; width:100%; font-size:13px; display:block; overflow-x:auto; }
+  .doc th, .doc td { border:1px solid var(--line); padding:4px 7px; text-align:left; vertical-align:top; }
+  .doc img { max-width:100%; border-radius:6px; }
+  .doc blockquote { border-left:3px solid var(--hl); margin:8px 0; padding:2px 12px; color:#bdbdc4; }
+  .doc .loading { color:var(--muted); }
+  #toast { position:absolute; bottom:14px; right:14px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 12px; color:var(--muted); font-size:12px; z-index:4; }
+  /* embedded mode on the landing page */
+  body.embed #panel, body.embed #focusBar, body.embed #showPanel, body.embed #card, body.embed #toast { display:none !important; }
+  #ebar { display:none; position:absolute; top:8px; left:8px; right:8px; z-index:5; align-items:center; gap:8px; pointer-events:none; }
+  body.embed #ebar { display:flex; }
+  #ebar > * { pointer-events:auto; }
+  #ebar select { width:auto; padding:4px 8px; }
+  #ebar .info { color:var(--muted); font-size:12px; background:var(--bg); padding:2px 6px; border-radius:6px; }
+  #ebar .sp { flex:1; }
+  #ebar a { background:var(--hl); color:#111; text-decoration:none; font-weight:600; border-radius:6px; padding:5px 10px; font-size:13px; }
+  body.light { --bg:#faf8f8; --panel:#fff; --line:#e5e5e5; --text:#2b2b2b; --muted:#6b6b6b; --accent:#284b63; }
+  #showPanel { position:absolute; top:calc(12px + var(--hubbar,0px)); left:12px; z-index:4; background:var(--panel); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:6px 10px; cursor:pointer; display:none; }
+  #focusBar { position:absolute; bottom:14px; left:50%; transform:translateX(-50%); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 12px; z-index:5; display:none; gap:10px; align-items:center; }
+  #focusBar button { background:none; border:1px solid var(--line); color:var(--text); border-radius:6px; padding:3px 8px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div id="graph"></div>
+<button id="showPanel" title="Show panel">☰ Panel</button>
+
+<aside id="panel">
+  <div class="head">
+    <a href="/">← myStash</a><span class="sp"></span>
+    <button class="icon" id="reset" title="Reset to defaults">⟲</button>
+    <button class="icon" id="hidePanel" title="Hide panel">✕</button>
+  </div>
+  <div id="stats">Loading…</div>
+
+  <details open><summary>Filters</summary><div class="body">
+    <div class="qwrap"><input type="search" id="q" autocomplete="off" placeholder="Search: page, content, tag:howto, path:projects"><div id="sugg"></div></div>
+    <div class="row"><label for="project">Project</label></div>
+    <select id="project"><option value="">All</option></select>
+    <div class="row"><label for="tags">Tags</label><label class="sw"><input type="checkbox" id="tags"><span></span></label></div>
+    <div class="row"><label for="attachments">Attachments (images)</label><label class="sw"><input type="checkbox" id="attachments"><span></span></label></div>
+    <div class="row"><label for="existing">Existing pages only</label><label class="sw"><input type="checkbox" id="existing" checked><span></span></label></div>
+    <div class="row"><label for="orphans">Orphans (no links)</label><label class="sw"><input type="checkbox" id="orphans" checked><span></span></label></div>
+  </div></details>
+
+  <details open><summary>Groups</summary><div class="body">
+    <div class="row"><label for="colorFolders">Colour by folder</label><label class="sw"><input type="checkbox" id="colorFolders" checked><span></span></label></div>
+    <div class="legend" id="legend"></div>
+    <div class="hint" style="margin-top:10px">Custom groups (query → colour, first match wins):</div>
+    <div id="groups"></div>
+    <button class="btn" id="addGroup">+ New group</button>
+  </div></details>
+
+  <details><summary>Display</summary><div class="body">
+    <div class="row"><label for="arrows">Arrows</label><label class="sw"><input type="checkbox" id="arrows"><span></span></label></div>
+    <div class="slider"><label>Show labels from zoom <b id="textFadeV"></b></label><input type="range" id="textFade" min="0" max="4" step="0.1"></div>
+    <div class="slider"><label>Node size</label><input type="range" id="nodeSize" min="1" max="10" step="0.5"></div>
+    <div class="slider"><label>Link thickness</label><input type="range" id="linkWidth" min="0.2" max="4" step="0.1"></div>
+  </div></details>
+
+  <details><summary>Forces</summary><div class="body">
+    <div class="slider"><label>Center force</label><input type="range" id="center" min="0" max="0.3" step="0.01"></div>
+    <div class="slider"><label>Repel force</label><input type="range" id="repel" min="0" max="400" step="5"></div>
+    <div class="slider"><label>Link force</label><input type="range" id="linkForce" min="0" max="1" step="0.05"></div>
+    <div class="slider"><label>Link distance</label><input type="range" id="linkDist" min="10" max="300" step="5"></div>
+  </div></details>
+
+  <div class="body hint" style="padding-top:10px">
+    Click a node = page content on the right (links in the text navigate the graph) · double-click = open page · wheel = zoom · drag = pan.
+    Link to a page's neighbourhood: <code>/graph?focus=&lt;path&gt;&amp;depth=2</code>
+  </div>
+</aside>
+
+<div id="card"></div>
+<div id="toast">Click a node = page detail on the right · double-click = open page · wheel = zoom</div>
+<div id="ebar"><select id="eproject" title="Project"></select><span class="info" id="einfo"></span><span class="sp"></span>
+  <a id="efull" href="/graph" target="_top">⛶ Full graph</a></div>
+<div id="focusBar">
+  <span>Neighbourhood: <b id="focusName"></b></span>
+  <label>depth <select id="depth"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+  <button id="unfocus">Whole graph</button>
+</div>
+
+<script src="/graph/force-graph.min.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const KEY = "mystash-graph-v2";
+  const DEFAULTS = { tags:false, attachments:false, existing:true, orphans:true, colorFolders:true, arrows:false,
+    textFade:1.2, nodeSize:4, linkWidth:0.6, center:0.2, repel:70, linkForce:0.4, linkDist:40,
+    groups:[{ q:"tag:howto", color:"#4ade80" }], hiddenFolders:[] };
+  let cfg = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || "{}"));
+  const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
+  let G;
+  const URLP = new URLSearchParams(location.search);
+  const EMBED = URLP.get("embed") === "1";
+  const PKEY = "mystash-project";
+  if (EMBED) document.body.classList.add("embed");
+  const T = { bg:"#161618", label:"#c8c8cc", labelHl:"#fff", link:"#ffffff22", ring:"#fff" };
+  function applyTheme() {
+    let light = false;
+    try { light = EMBED && parent !== window && parent.document.documentElement.getAttribute("saved-theme") === "light"; } catch (e) {}
+    document.body.classList.toggle("light", light);
+    Object.assign(T, light ? { bg:"#faf8f8", label:"#3a3a3a", labelHl:"#000", link:"#00000022", ring:"#000" } : { bg:"#161618", label:"#c8c8cc", labelHl:"#fff", link:"#ffffff22", ring:"#fff" });
+    if (G) G.backgroundColor(T.bg);
+  }
+  applyTheme();
+  try { if (EMBED) parent.document.addEventListener("themechange", applyTheme); } catch (e) {}
+  const PALETTE = ["#7b97aa","#e0a458","#c678dd","#56b6c2","#e06c75","#98c379","#d19a66","#61afef","#be5046","#a3be8c","#f5a3c7","#8fbcbb","#ebcb8b","#b48ead"];
+
+  const pages = new Map(), nodes = new Map(), out = new Map(), inc = new Map();
+  let folders = [], selected = null, focus = null, hover = null, hoverSet = new Set(), visible = null;
+
+  const folderOf = (slug) => {
+    const p = slug.split("/");
+    if (p[0] === "projects") return p.length > 3 ? p[2] : (p[1] || "projects");
+    return p.length > 1 ? p[0] : "(root)";
+  };
+  const projectOf = (slug) => slug.startsWith("projects/") ? slug.split("/")[1] : (slug.includes("/") ? slug.split("/")[0] : "(root)");
+  const addEdge = (a, b) => {
+    if (a === b) return;
+    (out.get(a) || out.set(a, new Set()).get(a)).add(b);
+    (inc.get(b) || inc.set(b, new Set()).get(b)).add(a);
+  };
+  const node = (id, props) => nodes.get(id) || nodes.set(id, Object.assign({ id }, props)).get(id);
+
+  Promise.all([
+    fetch("/static/contentIndex.json").then(r => r.json()),
+    fetch("/graph/attachments.json").then(r => r.ok ? r.json() : {}).catch(() => ({})),
+  ]).then(([index, atts]) => {
+    for (const [slug, d] of Object.entries(index)) {
+      if (slug.startsWith("tags/") || slug === "tags") continue;
+      if (/(^|\/)(katalog|catalog|_health)$/.test(slug)) continue;  // generated overviews – they link to everything
+      pages.set(slug, d);
+      node(slug, { kind:"page", title:d.title || slug.split("/").pop(), folder:folderOf(slug), project:projectOf(slug), tags:d.tags || [], filePath:d.filePath, text:d.content || "" });
+    }
+    const byFile = new Map([...pages].map(([s, d]) => [d.filePath, s]));
+    for (const [slug, d] of pages) {
+      for (let l of d.links || []) {
+        l = l.replace(/\/+$/, "");
+        if (l.startsWith("tags/")) continue;
+        if (!pages.has(l) && pages.has(l + "/index")) l = l + "/index";
+        if (!pages.has(l)) node(l, { kind:"missing", title:l.split("/").pop(), folder:"(missing)", project:projectOf(l), tags:[] });
+        addEdge(slug, l);
+      }
+      for (const t of d.tags || []) { node("#" + t, { kind:"tag", title:"#" + t, folder:"(tag)", tags:[t] }); addEdge(slug, "#" + t); }
+    }
+    for (const [file, imgs] of Object.entries(atts)) {
+      const slug = byFile.get(file); if (!slug) continue;
+      for (const img of imgs) { node("att:" + img, { kind:"att", title:img.split("/").pop(), folder:"(attachment)", path:img, tags:[] }); addEdge(slug, "att:" + img); }
+    }
+    folders = [...new Set([...nodes.values()].filter(n => n.kind === "page").map(n => n.folder))].sort();
+    const projects = [...new Set([...nodes.values()].filter(n => n.kind === "page").map(n => n.project))].sort();
+    for (const p of projects) { $("project").add(new Option(p, p)); $("eproject").add(new Option(p, p)); }
+    const count = (p) => [...nodes.values()].filter(n => n.kind === "page" && n.project === p).length;
+    let proj = URLP.get("project");
+    if (proj === "auto" || (EMBED && !proj)) proj = localStorage.getItem(PKEY);
+    if (EMBED && !projects.includes(proj)) proj = projects.filter(p => p.startsWith("projects") || count(p) > 0).sort((a, b) => count(b) - count(a))[0];
+    if (proj && projects.includes(proj)) { $("project").value = proj; $("eproject").value = proj; }
+    initUI(); buildLegend(); renderGroups(); initGraph();
+    const u = URLP;
+    if (u.get("focus")) {
+      const f = resolveSlug(u.get("focus"));
+      if (f) { $("depth").value = u.get("depth") || "2"; setFocus(f); select(f, true); }
+    }
+    if (u.get("q")) { $("q").value = u.get("q"); }
+    refresh();
+  }).catch(e => { $("stats").textContent = "Failed to load data: " + e; });
+
+  function resolveSlug(s) {
+    s = decodeURIComponent(s).replace(/^\/+|\/+$/g, "").replace(/\.md$/, "");
+    if (nodes.has(s)) return s;
+    const low = s.toLowerCase();
+    if (nodes.has(low)) return low;
+    if (nodes.has(low + "/index")) return low + "/index";
+    return [...nodes.keys()].find(k => k.toLowerCase().endsWith("/" + low)) || null;
+  }
+
+  const norm = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  // --- queries (search and groups): text, tag:x, path:x, -negation
+  function matcher(q) {
+    const terms = norm(q).trim().split(/\s+/).filter(Boolean);
+    if (!terms.length) return null;
+    return (n) => terms.every(t => {
+      const neg = t.startsWith("-"); if (neg) t = t.slice(1);
+      let ok;
+      if (t.startsWith("tag:")) ok = n.tags.some(x => norm(x).includes(t.slice(4).replace(/^#/, "")));
+      else if (t.startsWith("path:")) ok = norm(n.id).includes(t.slice(5));
+      else ok = norm(n.title).includes(t) || norm(n.id).includes(t);
+      return neg ? !ok : ok;
+    });
+  }
+
+  function colorOf(n) {
+    for (const g of cfg.groups) { const m = g.q && matcher(g.q); if (m && m(n)) return g.color; }
+    if (n.kind === "tag") return "#4ade80";
+    if (n.kind === "att") return "#eab308";
+    if (n.kind === "missing") return "#6b4444";
+    if (!cfg.colorFolders) return "#b8b8bd";
+    return PALETTE[Math.max(0, folders.indexOf(n.folder)) % PALETTE.length];
+  }
+
+  function neighborhood(id, depth) {
+    const seen = new Set([id]); let front = [id];
+    for (let d = 0; d < depth; d++) {
+      const next = [];
+      for (const x of front) for (const y of [...(out.get(x) || []), ...(inc.get(x) || [])]) if (!seen.has(y)) { seen.add(y); next.push(y); }
+      front = next;
+    }
+    return seen;
+  }
+
+  function compute() {
+    const m = matcher($("q").value), proj = $("project").value;
+    const hidden = new Set(cfg.hiddenFolders);
+    const scope = focus ? neighborhood(focus, +$("depth").value) : null;
+    const keep = new Set();
+    for (const n of nodes.values()) {
+      if (scope && !scope.has(n.id)) continue;
+      if (n.kind === "page") {
+        if (hidden.has(n.folder)) continue;
+        if (proj && n.project !== proj) continue;
+        if (m && !m(n) && n.id !== focus) continue;
+        keep.add(n.id);
+      }
+    }
+    const links = [];
+    const extra = (id) => {
+      const n = nodes.get(id);
+      if (n.kind === "tag") return cfg.tags; if (n.kind === "att") return cfg.attachments;
+      if (n.kind === "missing") return !cfg.existing; return false;
+    };
+    for (const a of [...keep]) for (const b of out.get(a) || []) {
+      if (keep.has(b)) links.push({ source:a, target:b });
+      else if (nodes.get(b).kind !== "page" && extra(b) && (!scope || scope.has(b))) { keep.add(b); links.push({ source:a, target:b }); }
+    }
+    if (!cfg.orphans || EMBED) {
+      const deg = new Set(links.flatMap(l => [l.source, l.target]));
+      for (const id of [...keep]) if (!deg.has(id) && id !== focus) keep.delete(id);
+    }
+    for (const n of nodes.values()) n.deg = 0;
+    for (const l of links) { nodes.get(l.source).deg++; nodes.get(l.target).deg++; }
+    visible = keep;
+    const np = [...keep].filter(id => nodes.get(id).kind === "page").length;
+    $("stats").textContent = `${np} pages · ${keep.size - np} other nodes · ${links.length} links` + (focus ? " · neighbourhood" : "");
+    return { nodes:[...keep].map(id => nodes.get(id)), links };
+  }
+
+  function initGraph() {
+    const gravity = (alpha) => { for (const n of gravity.nodes) { n.vx -= n.x * cfg.center * alpha; n.vy -= n.y * cfg.center * alpha; } };
+    gravity.nodes = []; gravity.initialize = (ns) => { gravity.nodes = ns; };
+    G = ForceGraph()($("graph"))
+      .backgroundColor(T.bg)
+      .nodeId("id")
+      .nodeLabel(n => n.id)
+      .nodeVal(n => radius(n) ** 2)
+      .nodeCanvasObject(drawNode)
+      .nodePointerAreaPaint((n, color, ctx) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(n.x, n.y, radius(n) + 2, 0, 2 * Math.PI); ctx.fill(); })
+      .linkColor(l => isHl(l) ? "#a78bfacc" : T.link)
+      .linkWidth(l => isHl(l) ? cfg.linkWidth * 2.5 : cfg.linkWidth)
+      .linkDirectionalArrowLength(() => cfg.arrows ? 3.5 : 0)
+      .linkDirectionalArrowRelPos(1)
+      .onNodeHover(n => { hover = n ? n.id : null; hoverSet = n ? new Set([n.id, ...(out.get(n.id) || []), ...(inc.get(n.id) || [])]) : new Set(); $("graph").style.cursor = n ? "pointer" : null; })
+      .onNodeClick((n) => {
+        if (EMBED) return openNode(n, true);
+        const now = Date.now();
+        if (selected === n.id && now - (G._lastClick || 0) < 400) return openNode(n);
+        G._lastClick = now; select(n.id, false); $("toast").style.display = "none";
+      })
+      .onBackgroundClick(() => closeCard())
+      .cooldownTicks(300)
+      .onEngineStop(() => { if (!G._fitted) { G._fitted = true; if (!focus) G.zoomToFit(500, EMBED ? 20 : 40); } })
+      .autoPauseRedraw(false);
+    G.d3Force("gravity", gravity);
+    G.d3Force("center", null);
+    applyForces();
+    const box = $("graph");
+    new ResizeObserver(() => G.width(box.clientWidth).height(box.clientHeight)).observe(box);
+  }
+
+  const radius = (n) => (cfg.nodeSize * 0.5) * (1 + Math.sqrt(n.deg || 0) * 0.45) * (n.kind === "page" ? 1 : 0.75);
+  const isHl = (l) => { const a = l.source.id ?? l.source, b = l.target.id ?? l.target, c = hover || selected; return c && (a === c || b === c); };
+
+  function drawNode(n, ctx, scale) {
+    const r = radius(n), act = hover || selected;
+    const dim = act && !(hover ? hoverSet : selNeighbors()).has(n.id);
+    ctx.globalAlpha = dim ? 0.18 : 1;
+    ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 2 * Math.PI);
+    ctx.fillStyle = colorOf(n); ctx.fill();
+    if (n.id === selected || n.id === focus) { ctx.lineWidth = 2 / scale; ctx.strokeStyle = T.ring; ctx.stroke(); }
+    if (n.kind === "missing") { ctx.lineWidth = 1 / scale; ctx.strokeStyle = "#c26b6b"; ctx.stroke(); }
+    const showText = scale >= (EMBED ? 1.6 : cfg.textFade) || n.id === hover || n.id === selected || (act && !dim && scale >= cfg.textFade * 0.5);
+    if (showText) {
+      const fs = Math.max(11 / scale, 2);
+      ctx.font = `${fs}px -apple-system,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillStyle = n.id === hover || n.id === selected ? T.labelHl : T.label;
+      ctx.fillText(n.title, n.x, n.y + r + 1.5);
+    }
+    ctx.globalAlpha = 1;
+  }
+  let _selN = { id:null, set:new Set() };
+  function selNeighbors() {
+    if (_selN.id !== selected) _selN = { id:selected, set:new Set([selected, ...(out.get(selected) || []), ...(inc.get(selected) || [])]) };
+    return _selN.set;
+  }
+
+  function applyForces() {
+    G.d3Force("charge").strength(-cfg.repel);
+    G.d3Force("link").distance(cfg.linkDist).strength(cfg.linkForce);
+    G.d3ReheatSimulation();
+  }
+
+  function refresh() {
+    if (!G) return; G.graphData(compute());
+    const p = $("project").value;
+    $("efull").href = "/graph" + (p ? "?project=" + encodeURIComponent(p) : "");
+    $("einfo").textContent = $("stats").textContent.split(" · ").slice(0, 1).join("") + " · click = open";
+    if (EMBED) { G._fitted = false; G.d3ReheatSimulation(); }
+  }
+  function syncUrl() {
+    const u = new URL(location); const p = $("project").value;
+    if (p) u.searchParams.set("project", p); else u.searchParams.delete("project");
+    history.replaceState(null, "", u);
+  }
+
+  const pageUrl = (n) => "/" + n.id.replace(/\/index$/, "/");
+  function openNode(n, top) {
+    const url = n.kind === "page" ? pageUrl(n) : n.kind === "tag" ? "/tags/" + n.tags[0] : null;
+    if (!url) return;
+    if (top) window.top.location.href = url; else location.href = url;
+  }
+  function closeCard() { selected = null; $("card").classList.remove("on"); }
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
+  let cardTab = "doc";
+  function select(id, center) {
+    selected = id; const n = nodes.get(id); if (!n) return;
+    const card = $("card"); card.classList.add("on");
+    const li = (ids) => [...ids].map(x => nodes.get(x)).filter(Boolean)
+      .sort((a, b) => a.title.localeCompare(b.title))
+      .map(m => `<li data-id="${esc(m.id)}" class="${m.kind === "missing" ? "missing" : ""}" title="${esc(m.id)}">${m.kind === "att" ? "🖼 " : m.kind === "missing" ? "✗ " : ""}${esc(m.title)} <small style="color:var(--muted)">${m.kind === "page" || m.kind === "missing" ? esc(m.id.split("/").slice(-2, -1)[0] || "") : ""}</small></li>`).join("") || "<li style='color:var(--muted);cursor:default'>–</li>";
+    const outs = [...(out.get(id) || [])].filter(x => nodes.get(x).kind !== "tag"), ins = [...(inc.get(id) || [])];
+    const kindTxt = { page:"page", tag:"tag", att:"attachment", missing:"missing page (red link)" }[n.kind];
+    const url = n.kind === "page" ? pageUrl(n) : n.kind === "tag" ? "/tags/" + n.tags[0] : null;
+    const hasDoc = n.kind === "page" || n.kind === "tag";
+    if (!hasDoc) cardTab = "links";
+    card.innerHTML = `<div class="ch">
+        <div class="ttl"><h3>${esc(n.title)}</h3><button class="icon" id="cardClose" title="Close (Esc)">✕</button></div>
+        <div class="path">${esc(n.kind === "att" ? n.path : n.id)} · ${kindTxt}</div>
+        <div class="tags">${(n.kind === "page" ? n.tags : []).map(t => `<span data-tag="${esc(t)}" title="Show pages with this tag">#${esc(t)}</span>`).join("")}</div>
+        <div class="actions">${url ? `<a class="btn" href="${url}" title="Open the page in the stash">Open page ↗</a>` : ""}
+          <button class="btn" id="cardFocus" title="Show only the neighbourhood of this node">◎ Neighbourhood</button></div>
+        <div class="tabs">${hasDoc ? `<button data-tab="doc">Content</button>` : ""}<button data-tab="links">Links (${outs.length + ins.length})</button></div>
+      </div>
+      <div class="cb" id="cardBody"></div>`;
+    const body = $("cardBody");
+    const show = (tab) => {
+      cardTab = tab;
+      card.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+      if (tab === "links") {
+        body.innerHTML = `<h4>Outgoing links (${outs.length})</h4><ul class="nb">${li(outs)}</ul><h4>Backlinks (${ins.length})</h4><ul class="nb">${li(ins)}</ul>`;
+        body.querySelectorAll("li[data-id]").forEach(el => el.onclick = () => goTo(el.dataset.id));
+      } else loadDoc(url, body);
+    };
+    card.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(b.dataset.tab));
+    show(hasDoc ? cardTab : "links");
+    card.querySelectorAll("[data-tag]").forEach(el => el.onclick = () => { $("q").value = "tag:" + el.dataset.tag; refresh(); });
+    $("cardFocus").onclick = () => setFocus(id);
+    $("cardClose").onclick = closeCard;
+    if (center) setTimeout(() => centerOn(id), 600);
+  }
+
+  // Page content from the generated site (Quartz) – internal links navigate the graph
+  const docCache = new Map();
+  async function loadDoc(url, body) {
+    body.innerHTML = `<div class="doc"><p class="loading">Loading content…</p></div>`;
+    try {
+      if (!docCache.has(url)) {
+        const html = await (await fetch(url)).text();
+        const d = new DOMParser().parseFromString(html, "text/html");
+        const art = d.querySelector("article") || d.body;
+        art.querySelectorAll("script, .popover, .page-footer, button.clipboard-button, a[role=anchor], h1 svg, h2 svg, h3 svg, h4 svg, h5 svg, h6 svg").forEach(e => e.remove());
+        const h1 = art.querySelector("h1"); if (h1 && !h1.previousElementSibling) h1.remove();
+        const base = new URL(url, location.origin);
+        art.querySelectorAll("[href]").forEach(e => e.setAttribute("href", new URL(e.getAttribute("href"), base).href));
+        art.querySelectorAll("[src]").forEach(e => e.setAttribute("src", new URL(e.getAttribute("src"), base).href));
+        docCache.set(url, art.innerHTML);
+      }
+      if (body.isConnected) {
+        body.innerHTML = `<div class="doc">${docCache.get(url)}</div>`;
+        body.querySelectorAll("a[href]").forEach(a => {
+          const h = new URL(a.href);
+          if (h.origin !== location.origin) { a.target = "_blank"; return; }
+          if (h.pathname.startsWith("/tags/")) { a.onclick = (e) => { e.preventDefault(); $("q").value = "tag:" + decodeURIComponent(h.pathname.slice(6)).replace(/\/$/, ""); refresh(); }; return; }
+          const id = resolveSlug(h.pathname);
+          if (id) { a.title = "Go to in graph: " + nodes.get(id).title; a.onclick = (e) => { e.preventDefault(); goTo(id); }; }
+        });
+      }
+    } catch (e) { body.innerHTML = `<p class="loading">Could not load content (${esc(e)}).</p>`; }
+  }
+
+  function goTo(id) {
+    if (visible && !visible.has(id)) {
+      if (focus) setFocus(id); else { $("q").value = ""; $("project").value = ""; cfg.hiddenFolders = []; buildLegend(); refresh(); }
+    }
+    select(id, true);
+  }
+  function centerOn(id) { const n = nodes.get(id); if (n && n.x != null) { G.centerAt(n.x, n.y, 600); G.zoom(Math.max(G.zoom(), 2.5), 600); } }
+
+  function setFocus(id) {
+    focus = id; $("focusBar").style.display = "flex"; $("focusName").textContent = nodes.get(id).title;
+    const u = new URL(location); u.searchParams.set("focus", id); u.searchParams.set("depth", $("depth").value); history.replaceState(null, "", u);
+    refresh(); setTimeout(() => G.zoomToFit(600, 60), 900);
+  }
+  function unfocus() {
+    focus = null; $("focusBar").style.display = "none";
+    const u = new URL(location); u.searchParams.delete("focus"); u.searchParams.delete("depth"); history.replaceState(null, "", u);
+    refresh(); setTimeout(() => G.zoomToFit(600, 40), 900);
+  }
+
+  function buildLegend() {
+    $("legend").innerHTML = folders.map((f, i) => `<label><input type="checkbox" data-f="${f}" ${cfg.hiddenFolders.includes(f) ? "" : "checked"}>
+      <span class="dot" style="background:${PALETTE[i % PALETTE.length]}"></span>${f}</label>`).join("");
+    $("legend").querySelectorAll("input").forEach(el => el.onchange = () => {
+      cfg.hiddenFolders = [...$("legend").querySelectorAll("input:not(:checked)")].map(x => x.dataset.f); save(); refresh();
+    });
+  }
+
+  function renderGroups() {
+    $("groups").innerHTML = "";
+    cfg.groups.forEach((g, i) => {
+      const row = document.createElement("div"); row.className = "grp";
+      row.innerHTML = `<input type="text" value="${g.q.replace(/"/g, "&quot;")}" placeholder="tag:howto, path:projects"><input type="color" value="${g.color}"><button class="icon" title="Delete">✕</button>`;
+      const [q, c, del] = row.children;
+      q.oninput = () => { g.q = q.value; save(); };
+      c.oninput = () => { g.color = c.value; save(); };
+      del.onclick = () => { cfg.groups.splice(i, 1); save(); renderGroups(); };
+      $("groups").appendChild(row);
+    });
+  }
+
+  // --- autocomplete: pages, tags, folders and full text from page content
+  let sugg = [], suggIdx = -1;
+  const esc2 = (s) => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
+  function mark(text, q) {
+    const i = norm(text).indexOf(q); if (i < 0 || !q) return esc2(text);
+    return esc2(text.slice(0, i)) + "<mark>" + esc2(text.slice(i, i + q.length)) + "</mark>" + esc2(text.slice(i + q.length));
+  }
+  function suggest() {
+    const raw = $("q").value, words = raw.trim().split(/\s+/), last = words[words.length - 1] || "";
+    const prefix = words.slice(0, -1).join(" "), proj = $("project").value;
+    const res = [];
+    if (/^(tag|path):/i.test(last)) {
+      const [k, v0] = [last.split(":")[0].toLowerCase(), norm(last.split(":").slice(1).join(":").replace(/^#/, ""))];
+      const pool = k === "tag" ? [...new Set([...nodes.values()].filter(n => n.kind === "page").flatMap(n => n.tags))]
+                               : [...new Set([...nodes.values()].filter(n => n.kind === "page").flatMap(n => n.id.split("/").slice(0, -1).map((_, i, a) => a.slice(0, i + 1).join("/"))))];
+      for (const v of pool.filter(x => norm(x).includes(v0)).sort((a, b) => norm(a).indexOf(v0) - norm(b).indexOf(v0) || a.length - b.length).slice(0, 10)) {
+        const cnt = [...nodes.values()].filter(n => n.kind === "page" && (k === "tag" ? n.tags.includes(v) : n.id.startsWith(v + "/"))).length;
+        res.push({ kind:k, label:(k === "tag" ? "#" : "") + v, sub:cnt + " pages", apply:() => { $("q").value = (prefix ? prefix + " " : "") + k + ":" + v; refresh(); } });
+      }
+    } else {
+      const q = norm(raw.trim());
+      if (q.length >= 2) {
+        const pagesAll = [...nodes.values()].filter(n => n.kind === "page" && (!proj || n.project === proj));
+        const scored = [];
+        for (const n of pagesAll) {
+          const t = norm(n.title), id = norm(n.id);
+          const sc = t.startsWith(q) ? 0 : t.includes(q) ? 1 : id.includes(q) ? 2 : -1;
+          if (sc >= 0) scored.push([sc, n]);
+        }
+        scored.sort((a, b) => a[0] - b[0] || a[1].title.length - b[1].title.length);
+        for (const [, n] of scored.slice(0, 7)) res.push({ kind:"page", node:n, label:n.title, sub:n.id, apply:() => pickPage(n.id) });
+        const tagHits = [...new Set(pagesAll.flatMap(n => n.tags))].filter(x => norm(x).includes(q)).slice(0, 3);
+        for (const tg of tagHits) res.push({ kind:"tag", label:"#" + tg, sub:"filter tag:" + tg, apply:() => { $("q").value = "tag:" + tg; refresh(); } });
+        const have = new Set(scored.map(x => x[1].id));
+        let full = 0;
+        for (const n of pagesAll) {
+          if (full >= 8 || have.has(n.id)) continue;
+          const i = norm(n.text).indexOf(q); if (i < 0) continue;
+          const a = Math.max(0, i - 40), snip = (a ? "…" : "") + n.text.slice(a, i + q.length + 60).replace(/\s+/g, " ") + "…";
+          res.push({ kind:"content", node:n, label:n.title, sub:n.id, snip, apply:() => pickPage(n.id) });
+          full++;
+        }
+      }
+    }
+    sugg = res; suggIdx = -1;
+    const box = $("sugg"), qn = norm(last.replace(/^(tag|path):#?/i, "")) || norm(raw.trim());
+    if (!res.length) return hideSugg();
+    box.innerHTML = res.map((r, i) => `<div class="it" data-i="${i}"><span class="k">${r.kind}</span><span class="t">${mark(r.label, qn)}</span>
+      <div class="p">${esc2(r.sub)}</div>${r.snip ? `<div class="s">${mark(r.snip, norm(raw.trim()))}</div>` : ""}</div>`).join("");
+    box.querySelectorAll(".it").forEach(el => el.onmousedown = (e) => { e.preventDefault(); useSugg(+el.dataset.i); });
+    box.style.display = "block";
+  }
+  function hideSugg() { $("sugg").style.display = "none"; sugg = []; suggIdx = -1; }
+  function useSugg(i) { const r = sugg[i]; hideSugg(); if (r) r.apply(); }
+  function pickPage(id) { $("q").value = ""; refresh(); setTimeout(() => goTo(id), 50); }
+  function suggestKeys(e) {
+    if ($("sugg").style.display !== "block") return;
+    const items = $("sugg").querySelectorAll(".it");
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault(); suggIdx = (suggIdx + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      items.forEach((el, i) => el.classList.toggle("on", i === suggIdx)); items[suggIdx].scrollIntoView({ block:"nearest" });
+    } else if (e.key === "Enter") { if (suggIdx >= 0) { e.preventDefault(); useSugg(suggIdx); } else hideSugg(); }
+    else if (e.key === "Escape") { e.stopPropagation(); hideSugg(); }
+  }
+
+  function initUI() {
+    const toggles = ["tags", "attachments", "existing", "orphans", "colorFolders", "arrows"];
+    const sliders = { textFade:false, nodeSize:false, linkWidth:false, center:true, repel:true, linkForce:true, linkDist:true };
+    const sync = () => { toggles.forEach(k => $(k).checked = cfg[k]); Object.keys(sliders).forEach(k => $(k).value = cfg[k]); $("textFadeV").textContent = cfg.textFade + "×"; };
+    sync();
+    toggles.forEach(k => $(k).onchange = () => { cfg[k] = $(k).checked; save(); if (!["colorFolders", "arrows"].includes(k)) refresh(); });
+    Object.entries(sliders).forEach(([k, force]) => $(k).oninput = () => {
+      cfg[k] = +$(k).value; save(); $("textFadeV").textContent = cfg.textFade + "×";
+      if (force) applyForces(); else if (k === "nodeSize") G.nodeVal(G.nodeVal());
+    });
+    let t; $("q").oninput = () => { clearTimeout(t); t = setTimeout(refresh, 200); suggest(); };
+    $("q").onkeydown = suggestKeys;
+    $("q").onfocus = suggest;
+    document.addEventListener("mousedown", e => { if (!e.target.closest(".qwrap")) hideSugg(); });
+    $("project").onchange = () => { if ($("project").value) localStorage.setItem(PKEY, $("project").value); syncUrl(); refresh(); };
+    $("eproject").onchange = () => { $("project").value = $("eproject").value; localStorage.setItem(PKEY, $("eproject").value); G._fitted = false; refresh(); };
+    $("depth").onchange = () => focus && setFocus(focus);
+    $("unfocus").onclick = unfocus;
+    $("addGroup").onclick = () => { cfg.groups.push({ q:"", color:PALETTE[cfg.groups.length % PALETTE.length] }); save(); renderGroups(); };
+    $("reset").onclick = () => { cfg = JSON.parse(JSON.stringify(DEFAULTS)); save(); sync(); buildLegend(); renderGroups(); $("q").value = ""; $("project").value = ""; applyForces(); refresh(); };
+    $("hidePanel").onclick = () => { $("panel").classList.add("hidden"); $("showPanel").style.display = "block"; };
+    $("showPanel").onclick = () => { $("panel").classList.remove("hidden"); $("showPanel").style.display = "none"; };
+    addEventListener("keydown", e => { if (e.key === "Escape") { if ($("card").classList.contains("on")) closeCard(); else if (focus) unfocus(); } });
+  }
+})();
+</script>
+</body>
+</html>

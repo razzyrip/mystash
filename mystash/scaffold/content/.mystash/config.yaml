@@ -1,0 +1,31 @@
+# myStash – content rules of this stash.
+# Everything is optional; with no keys set the built-in defaults apply. The file is re-read automatically on change.
+# Uncomment and edit what you need.
+
+# Allowed page types (frontmatter `type`). Setting `page_types` REPLACES the default list:
+#   overview, domain, concept, component, flow, howto, reference, convention, decision, finding, incident
+# Format: type: short description (shown to AI agents in wiki_guide).
+#
+# page_types:
+#   overview: overview of an area or project
+#   howto: step-by-step guide
+#   runbook: operational procedure for on-call
+
+# Additional page types appended to the list above (or to the defaults when `page_types` is not set).
+#
+# extra_page_types:
+#   api: REST endpoint description
+#   screen: one screen of the app – elements, navigation
+
+# Folder names that may not contain new pages (matched against any folder segment of the path),
+# e.g. to keep raw test-run reports out of the stash.
+#
+# blocked_dirs: [runs, reviews]
+
+# Page types that may not be written (e.g. generated reports).
+#
+# blocked_types: [test-run]
+
+# Extra text appended to the rejection message when a blocked folder/type is used – tell the agent what to do instead.
+#
+# blocked_hint: Keep run reports in CI artifacts; update only the scenario status page.

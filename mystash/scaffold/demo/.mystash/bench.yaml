@@ -1,0 +1,6 @@
+# Query set for `mystash bench` (search quality). expect = end of the path of the expected top result.
+# Replace these with real questions your team asks; the examples match the demo project (`mystash init --demo`).
+- {query: "CartService", expect: components/CartService.md, project: demo-shop}
+- {query: "why did payments time out", expect: incidents/2026-11-payment-timeout.md, project: demo-shop}
+- {query: "how to start the shop on my machine", expect: howto/run-locally.md, project: demo-shop}
+- {query: "which database do we use", expect: decisions/0001-use-postgres.md, project: demo-shop}
