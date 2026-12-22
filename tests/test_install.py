@@ -169,3 +169,11 @@ def test_cli_version(capsys):
     from mystash.admin import main
     assert main(["--version"]) == 0
     assert capsys.readouterr().out.startswith("mystash 0.")
+
+
+def test_service_uses_the_running_launcher_not_path(tmp_path, monkeypatch):
+    me = tmp_path / ("mystash.exe" if service.SYSTEM == "Windows" else "mystash")
+    me.write_text("launcher")
+    monkeypatch.setattr(service.sys, "argv", [str(me), "update"])
+    monkeypatch.setattr(service.shutil, "which", lambda *_: "/somewhere/else/mystash")
+    assert service.mystash_cmd() == [str(me.resolve() if service.SYSTEM == "Windows" else me.absolute())]

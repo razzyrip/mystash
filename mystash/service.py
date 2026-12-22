@@ -26,7 +26,11 @@ SYSTEM = platform.system()  # Darwin | Linux | Windows
 
 
 def mystash_cmd() -> list[str]:
-    """Absolute command for `mystash` (services do not inherit the shell PATH)."""
+    """Absolute command for `mystash` (services do not inherit the shell PATH).
+    Prefer the launcher we are running from, so a service never points to another (older) install on PATH."""
+    me = Path(sys.argv[0]) if sys.argv and sys.argv[0] else None
+    if me and me.name.lower() in ("mystash", "mystash.exe") and me.is_file():
+        return [str(me.resolve()) if SYSTEM == "Windows" else str(me.absolute())]
     exe = shutil.which("mystash")
     if exe:
         return [str(Path(exe).resolve()) if SYSTEM == "Windows" else exe]
