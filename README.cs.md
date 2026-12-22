@@ -6,6 +6,9 @@ kontext. Čím víc tam toho je, tím líp AI rozumí tobě a tvému prostředí
 
 Funguje s Claude, GitHub Copilotem, Gemini, Google Antigravity, Cursorem, Codexem a dalšími asistenty s podporou MCP.
 
+![Graf znalostí myStash](docs/img/graph.png)
+*Webové zobrazení: všechny stránky stashe a jejich propojení (smyšlený příklad).*
+
 ## Myšlenka
 
 Představ si to jako **tahák nebo zápisník**, který si vedete spolu s AI.
@@ -113,4 +116,9 @@ Poznámky i nastavení zůstanou. Nebo řekni asistentovi: *„Aktualizuj myStas
 Jak to celé funguje: [docs/how-it-works.md](docs/how-it-works.md), aktualizace podrobně: [docs/updating.md](docs/updating.md).
 
 Další dokumentace (anglicky) je v [README.md](README.md) a ve složce [docs/](docs/).
-Pokud ti myStash šetří čas, můžeš projekt podpořit přes [GitHub Sponsors](https://github.com/sponsors/razzyrip). 💛
+Pokud ti myStash šetří čas, můžeš projekt podpořit přes [GitHub Sponsors](https://github.com/sponsors/razzyrip)
+nebo převodem přes QR kód (CZK i EUR, detaily v [docs/support.md](docs/support.md)). Děkuju! 💛
+
+<img src="docs/img/qr-platba-czk.png" width="130" alt="QR Platba CZK"> <img src="docs/img/qr-sepa-eur.png" width="130" alt="EPC QR EUR">
+
+Vytvořil **Libor Ripper** – [liborripper.cz](https://liborripper.cz).

@@ -218,7 +218,12 @@ def setup_web() -> bool:
     f = set_env_value("MYSTASH_QUARTZ_BUILD_CMD", f"'{cmd}'")
     settings.quartz_build_cmd = cmd
     print(f"Quartz ready ({qdir}); build command saved to {f}. Building the site…")
-    return _run(cmd, shell=True)
+    if _run(cmd, shell=True) and (settings.public / "index.html").exists():
+        return True
+    # Quartz may exit 0 even when a page has broken frontmatter – check the output instead
+    print("  ✘ The website was not built – fix the page named above, then run `mystash rebuild`. "
+          "Your AI assistants work without the website.")
+    return False
 
 
 # ---------- running ----------

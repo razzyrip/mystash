@@ -6,6 +6,9 @@ The more you put in, the better the AI understands you and your environment.
 
 Works with Claude, GitHub Copilot, Gemini, Google Antigravity, Cursor, Codex and other assistants that support MCP.
 
+![myStash knowledge graph](docs/img/graph.png)
+*The web view: every page of your stash and how it links together (fictional example).*
+
 ---
 
 ## The idea
@@ -207,8 +210,15 @@ Inspired by Andrej Karpathy's idea of an LLM-maintained knowledge base: the AI m
 ## Support the project
 
 myStash is free and MIT-licensed. If it saves you time, consider
-**[sponsoring on GitHub](https://github.com/sponsors/razzyrip)** – it pays for new integrations, fixes and support.
+**[sponsoring on GitHub](https://github.com/sponsors/razzyrip)** or sending a contribution by
+**[bank transfer – QR code](docs/support.md)** (CZK and EUR) – it pays for new integrations, fixes and support.
 Thank you! 💛
+
+<img src="docs/img/qr-platba-czk.png" width="130" alt="QR Platba CZK"> <img src="docs/img/qr-sepa-eur.png" width="130" alt="EPC QR EUR">
+
+## Author
+
+Created by **Libor Ripper** – [liborripper.cz](https://liborripper.cz).
 
 ## License
 

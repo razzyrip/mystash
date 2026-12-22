@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
-authors = [{ name = "razzyrip" }]
+authors = [{ name = "Libor Ripper" }]
 keywords = ["mcp", "model-context-protocol", "knowledge-base", "markdown", "ai-agents", "claude", "copilot", "gemini", "obsidian"]
 classifiers = [
   "Development Status :: 4 - Beta",
@@ -35,7 +35,8 @@ test = ["pytest>=8"]
 Homepage = "https://github.com/razzyrip/mystash"
 Documentation = "https://github.com/razzyrip/mystash/tree/main/docs"
 Issues = "https://github.com/razzyrip/mystash/issues"
-Funding = "https://github.com/sponsors/razzyrip"
+Funding = "https://github.com/razzyrip/mystash/blob/main/docs/support.md"
+Author = "https://liborripper.cz"
 
 [project.scripts]
 mystash = "mystash.admin:main"
