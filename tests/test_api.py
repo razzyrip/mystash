@@ -135,10 +135,12 @@ def test_metrics_count_calls_by_kind_and_persist(tmp_path):
         c.get("/api/pages/missing-page")
         hub.rebuilder.on_done(12.5)
         snap = hub.metrics.snapshot()
-    b = snap["buckets"][-1]
-    assert (b["write"], b["search"], b["read"], b["errors"]) == (1, 1, 2, 1)
-    assert (b["rebuilds"], b["rebuild_s"]) == (1, 12.5)
-    assert read_state(tmp_path / "state", "metrics")["buckets"][-1]["read"] == 2  # flushed on shutdown
+    # sum all buckets – the calls may straddle a 5-minute bucket boundary
+    total = lambda buckets, k: sum(x.get(k, 0) for x in buckets)  # noqa: E731
+    b = snap["buckets"]
+    assert tuple(total(b, k) for k in ("write", "search", "read", "errors")) == (1, 1, 2, 1)
+    assert (total(b, "rebuilds"), total(b, "rebuild_s")) == (1, 12.5)
+    assert total(read_state(tmp_path / "state", "metrics")["buckets"], "read") == 2  # flushed on shutdown
 
 
 def test_bridge_speaks_utf8_over_stdio(tmp_path):
