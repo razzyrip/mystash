@@ -147,3 +147,25 @@ def test_connect_prints_client_config():
     remote = client_config("codex", "https://stash.example.com", "tok")
     assert 'MYSTASH_URL = "https://stash.example.com"' in remote and 'MYSTASH_TOKEN = "tok"' in remote
     assert '"url": "http://127.0.0.1:8800/mcp"' in client_config("http", "http://127.0.0.1:8800")
+
+
+def test_update_migrates_old_tool_names_in_rule_pages(tmp_path):
+    from mystash.installer import migrate_rules
+    (tmp_path / "projects" / "shop").mkdir(parents=True)
+    (tmp_path / "AGENTS.md").write_text("Pattern *LLM Wiki* (Karpathy): AI maintains it.\n"
+                                        "MCP tools `wiki_*`: wiki_guide(project), then wiki_search; links [[wikilinks]].\n")
+    (tmp_path / "projects" / "shop" / "AGENTS.md").write_text("use wiki_append_section, not wiki_list_assets")
+    (tmp_path / "notes.md").write_text("my own page about wiki_search")  # user pages stay untouched
+    changed = migrate_rules(tmp_path)
+    assert len(changed) == 2
+    root = (tmp_path / "AGENTS.md").read_text()
+    assert "wiki" not in root.lower() and "stash_guide(project)" in root and "`stash_*`" in root
+    assert (tmp_path / "projects" / "shop" / "AGENTS.md").read_text() == "use stash_append_section, not stash_list_assets"
+    assert "wiki_search" in (tmp_path / "notes.md").read_text()
+    assert migrate_rules(tmp_path) == []  # idempotent
+
+
+def test_cli_version(capsys):
+    from mystash.admin import main
+    assert main(["--version"]) == 0
+    assert capsys.readouterr().out.startswith("mystash 0.")

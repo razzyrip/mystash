@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -268,7 +269,7 @@ def _hostname() -> str:
 # ---------- doctor ----------
 def doctor(_args=None) -> int:
     s = Settings()
-    head(f"{t('doctor_title')} {__version__}")
+    head(f"{t('doctor_title')} {version_info()}")
     problems = 0
 
     def check(cond: bool, good: str, fix: str) -> None:
@@ -321,4 +322,109 @@ def uninstall(args) -> int:
     else:
         service.stop(s)
     print(t("unin_done", home=s.home))
+    return 0
+
+
+# ---------- update ----------
+OLD_TOOL_RE = re.compile(r"\bwiki_(guide|read|search|append_section|write_page|lint|history|upload_asset|restore"
+                         r"|list_assets|get_asset|list)\b")
+
+
+def version_info() -> str:
+    """`0.1.0 (abc1234)` – the git commit when installed from GitHub, so updates are visible before PyPI releases."""
+    try:
+        from importlib.metadata import distribution
+        raw = distribution("mystash").read_text("direct_url.json") or "{}"
+        commit = (json.loads(raw).get("vcs_info") or {}).get("commit_id", "")
+    except Exception:  # noqa: BLE001
+        commit = ""
+    return f"{__version__} ({commit[:7]})" if commit else __version__
+
+
+def _uv() -> str | None:
+    exe = "uv.exe" if os.name == "nt" else "uv"
+    cands = [Path.home() / ".local" / "bin" / exe, Path.home() / ".cargo" / "bin" / exe]
+    return shutil.which("uv") or next((str(p) for p in cands if p.exists()), None)
+
+
+def migrate_rules(content: Path) -> list[Path]:
+    """Early stashes name the MCP tools `wiki_*` in their rule pages – rename to `stash_*`."""
+    files = [content / "AGENTS.md", content / "shared" / "glossary.md", *content.glob("projects/*/AGENTS.md")]
+    changed = []
+    for f in files:
+        if not f.is_file():
+            continue
+        text = f.read_text(encoding="utf-8")
+        new = OLD_TOOL_RE.sub(r"stash_\1", text).replace("`wiki_*`", "`stash_*`")
+        new = new.replace("Pattern *LLM Wiki* (Karpathy): AI maintains", "The AI maintains")
+        new = new.replace("[[wikilinks]]", "[[links]]")
+        if new != text:
+            f.write_text(new, encoding="utf-8")
+            changed.append(f)
+    return changed
+
+
+def _update_windows(uv: str) -> int:
+    """Windows locks running .exe files – finish the update from a separate PowerShell window."""
+    s = Settings()
+    service.stop(s)
+    s.state_dir.mkdir(parents=True, exist_ok=True)
+    script = s.state_dir / "update.ps1"
+    script.write_text(
+        "Start-Sleep -Seconds 3\n"
+        f"& '{uv}' tool upgrade mystash --reinstall\n"
+        "if ($LASTEXITCODE -ne 0) { $env:UV_SYSTEM_CERTS = '1'; "
+        f"& '{uv}' tool upgrade mystash --reinstall }}\n"
+        f"& (Join-Path (& '{uv}' tool dir --bin).Trim() 'mystash.exe') update --no-upgrade --from '{version_info()}'\n"
+        "Read-Host 'Enter to close'\n", encoding="utf-8-sig")
+    info(t("upd_windows"))
+    subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
+                     creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
+    return 0
+
+
+def update(args) -> int:
+    """Download the latest version (keeps the install source: GitHub, PyPI or a local clone) and refresh everything."""
+    if not args.no_upgrade:
+        uv = _uv()
+        if not uv:
+            bad(t("upd_no_uv"))
+            return 1
+        if os.name == "nt":
+            return _update_windows(uv)
+        head(t("upd_pkg"))
+        cmd = [uv, "tool", "upgrade", "mystash", "--reinstall"]
+        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+        if res.returncode != 0:  # corporate TLS inspection → the system certificate store
+            res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600,
+                                 env={**os.environ, "UV_SYSTEM_CERTS": "1"})
+        if res.returncode != 0:
+            bad(f"{t('upd_failed')}: {(res.stderr or res.stdout).strip()[-800:]}")
+            return 1
+        # continue in the NEW version – it knows its own migrations
+        return subprocess.run([*service.mystash_cmd(), "update", "--no-upgrade", "--from", version_info()]).returncode
+
+    from .admin import init_content
+    s = Settings()
+    old = args.from_version or version_info()
+    registered = [c for c in cl.CLIENTS if cl.is_registered(c)]
+    if registered:
+        ok(f"{t('upd_skills')}: {len(cl.install_skills(registered))}")
+    if s.content.is_dir():
+        init_content(s.content)  # adds new scaffold files, never overwrites
+        changed = migrate_rules(s.content)
+        if changed:
+            ok(f"{t('upd_rules')}: {', '.join(str(p.relative_to(s.content)) for p in changed)}")
+        if service.is_installed(s):
+            service.install(s)  # rewrites the service definition and restarts it on the new code
+        elif service.health(s):
+            service.restart(s)
+        started = service.ensure_running(s, timeout=40)
+        (ok if started else bad)(f"{t('upd_service')}: {s.url}" + ("" if started else f" – {t('failed')}"))
+    head(t("upd_done", old=old, new=version_info()))
+    if registered:
+        print(f"  {t('upd_reload')}")
+        for c in registered:
+            print(f"    • {c.name}: {t('note_' + c.key)}")
+    print()
     return 0

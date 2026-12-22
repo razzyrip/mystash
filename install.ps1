@@ -28,7 +28,7 @@ Say 'Installing myStash'
 uv tool install --reinstall --quiet $Source 2>$null
 if ($LASTEXITCODE -ne 0) {
     # Corporate networks often inspect TLS with their own CA – retry with the Windows certificate store.
-    $env:UV_SYSTEM_CERTS = '1'; $env:UV_NATIVE_TLS = '1'
+    $env:UV_SYSTEM_CERTS = '1'
     uv tool install --reinstall --quiet $Source
     if ($LASTEXITCODE -ne 0) { throw 'Installing myStash failed (see above).' }
 }

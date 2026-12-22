@@ -82,7 +82,7 @@ Průvodce mluví česky (podle jazyka systému) a položí pět otázek. Stačí
 2. Kam ukládat znalosti (`~/myStash`)
 3. Které AI asistenty připojit (nalezené jsou předvybrané)
 4. Spouštět automaticky po startu počítače
-5. Doplňky: chytřejší hledání a web s grafem (když je k dispozici Node.js)
+5. Doplňky (když je k dispozici Node.js 20+): hezčí web (Quartz) a napojení chytřejšího hledání qmd, pokud je nainstalované – jinak vypíše jeden příkaz, jak ho doinstalovat
 
 Nejsou potřeba admin práva, Docker ani znalost Pythonu. Nastavení AI nástrojů se před změnou zálohuje.
 
@@ -102,6 +102,15 @@ mystash status | doctor | start | stop | restart | logs | uninstall
 **Soukromí:** myStash nic nikam neposílá, soubory leží u tebe. Když ale asistent stránku *čte*, jde její text
 k poskytovateli AI jako každá jiná zpráva v chatu. Hesla ani citlivé osobní údaje proto neukládej
 (myStash odmítne zápis, který vypadá jako heslo nebo klíč).
+
+## Aktualizace
+```sh
+mystash update      # stáhne nejnovější verzi, obnoví skilly a restartuje službu
+mystash --version   # verze + commit
+```
+Pak v asistentovi znovu načti nástroje (Antigravity *Manage MCP servers → Refresh*, jinde restart).
+Poznámky i nastavení zůstanou. Nebo řekni asistentovi: *„Aktualizuj myStash podle docs/updating.md v jeho repu.“*
+Jak to celé funguje: [docs/how-it-works.md](docs/how-it-works.md), aktualizace podrobně: [docs/updating.md](docs/updating.md).
 
 Další dokumentace (anglicky) je v [README.md](README.md) a ve složce [docs/](docs/).
 Pokud ti myStash šetří čas, můžeš projekt podpořit přes [GitHub Sponsors](https://github.com/sponsors/razzyrip). 💛

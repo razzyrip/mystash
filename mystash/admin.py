@@ -2,6 +2,7 @@
 
   install                 guided setup: knowledge folder, autostart, connect your AI assistants
   doctor                  check that everything works and say how to fix what does not
+  update                  download the latest version and refresh skills, rules and the service
   uninstall               disconnect AI assistants and remove autostart (your notes stay)
   status | start | stop | restart | logs   control the background service
   mcp                     stdio MCP server for AI clients (starts the hub on demand)
@@ -306,8 +307,8 @@ def control(cmd: str) -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="mystash", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--version", action="version", version=f"mystash {__import__('mystash').__version__}")
-    sub = ap.add_subparsers(dest="cmd", required=True)
+    ap.add_argument("--version", action="store_true", help="show the version (and git commit) and exit")
+    sub = ap.add_subparsers(dest="cmd")
     ini = sub.add_parser("init")
     ini.add_argument("--demo", action="store_true", help="add a small example project")
     ins = sub.add_parser("install", help="guided setup")
@@ -321,6 +322,9 @@ def main(argv: list[str] | None = None) -> int:
     ins.add_argument("--no-extras", action="store_true", help="skip qmd search + website")
     ins.add_argument("--no-browser", action="store_true")
     sub.add_parser("doctor")
+    upd = sub.add_parser("update", help="download the latest version and refresh everything")
+    upd.add_argument("--no-upgrade", action="store_true", help="only refresh skills, rules and the service")
+    upd.add_argument("--from", dest="from_version", default="", help=argparse.SUPPRESS)
     un = sub.add_parser("uninstall")
     un.add_argument("-y", "--yes", action="store_true")
     for name in ("status", "start", "stop", "restart", "logs"):
@@ -354,8 +358,15 @@ def main(argv: list[str] | None = None) -> int:
     if argv[:1] == ["mcp"]:
         return run_mcp(argv[1:])
     args = ap.parse_args(argv)
+    if args.version or not args.cmd:
+        from .installer import version_info
+        if not args.version:
+            ap.print_help()
+            return 2
+        print(f"mystash {version_info()}")
+        return 0
 
-    if args.cmd in ("install", "doctor", "uninstall"):
+    if args.cmd in ("install", "doctor", "uninstall", "update"):
         from . import installer
         return getattr(installer, args.cmd)(args)
     if args.cmd in ("status", "start", "stop", "restart", "logs"):

@@ -88,7 +88,8 @@ A short guide asks five questions – **just press Enter** to accept the recomme
 2. **Where should your knowledge live?** `~/myStash`
 3. **Which AI assistants should get access?** – the ones found on your computer are pre-selected
 4. **Start automatically with the computer?** Yes
-5. **Install extras (smarter search + website)?** Yes, if Node.js is available
+5. **Install extras?** Yes, if Node.js 20+ is available – builds the nicer website (Quartz) and connects
+   the smarter search [qmd](https://github.com/tobi/qmd) if it is installed; otherwise it prints the one command to install it
 
 No admin rights, no Docker, no Python knowledge needed. Settings of your AI tools are backed up before any change.
 The guide speaks English or Czech, depending on your system language.
@@ -157,6 +158,18 @@ mystash stop | start | restart | logs
 mystash uninstall   # disconnect assistants + remove autostart (your notes stay)
 ```
 
+More detail – what is installed where and what happens on each write and read: [docs/how-it-works.md](docs/how-it-works.md).
+
+## Update
+
+```sh
+mystash update      # download the latest version, refresh skills and restart the service
+mystash --version   # version + git commit
+```
+Then reload the tools in your assistant (Antigravity: *Manage MCP servers → Refresh*, others: restart).
+Your notes and settings stay. Or just ask your assistant: *"Update myStash – follow docs/updating.md in its repo."*
+Details, Windows, teams and rollback: [docs/updating.md](docs/updating.md).
+
 ## Supported AI assistants
 
 | Assistant | Set up automatically | Skills |
@@ -185,7 +198,7 @@ See [docs/team-setup.md](docs/team-setup.md) (HTTPS, backups).
 
 ## Documentation
 
-[Architecture](docs/architecture.md) · [Content model & rules](docs/content-model.md) ·
+[How it works](docs/how-it-works.md) · [Updating](docs/updating.md) · [Architecture](docs/architecture.md) · [Content model & rules](docs/content-model.md) ·
 [MCP tools](docs/mcp-tools.md) · [REST API](docs/rest-api.md) · [Configuration](docs/configuration.md) ·
 [Troubleshooting](docs/troubleshooting.md) · [Česky](README.cs.md)
 

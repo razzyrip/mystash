@@ -36,7 +36,7 @@ export PATH
 say "Installing myStash"
 # Corporate networks often inspect TLS with their own CA – then retry with the OS certificate store.
 uv tool install --reinstall --quiet "$SOURCE" 2>/dev/null \
-  || UV_SYSTEM_CERTS=1 UV_NATIVE_TLS=1 uv tool install --reinstall --quiet "$SOURCE" \
+  || UV_SYSTEM_CERTS=1 uv tool install --reinstall --quiet "$SOURCE" \
   || die "installing myStash failed (see above)."
 uv tool update-shell >/dev/null 2>&1 || true   # puts ~/.local/bin on PATH for new terminals
 BIN="$(uv tool dir --bin 2>/dev/null || echo "$HOME/.local/bin")"

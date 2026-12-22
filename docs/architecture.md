@@ -1,5 +1,7 @@
 # Architecture
 
+Module-level view. For a plain-language tour start with [how-it-works.md](how-it-works.md).
+
 ```
  AI assistants ──MCP──► `mystash mcp` (stdio bridge, starts the hub on demand) ──REST──┐
  Clients with HTTP MCP ─────────────────────────────────────────────────── /mcp ───────┤
