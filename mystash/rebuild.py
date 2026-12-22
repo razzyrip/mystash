@@ -59,7 +59,7 @@ class Rebuilder:
                 self._save(due_at=now + self.delay_s, pending=len(self._pending))
 
     def _cmd(self, name: str, cmd: list[str] | str, shell: bool = False) -> None:
-        res = subprocess.run(cmd, shell=shell, capture_output=True, text=True, timeout=1800)
+        res = subprocess.run(cmd, shell=shell, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
         self.last_status[name] = "ok" if res.returncode == 0 else f"error: {res.stderr.strip()[-300:]}"
         if res.returncode != 0:
             log.warning("%s failed: %s", name, res.stderr.strip()[-500:])
@@ -67,7 +67,7 @@ class Rebuilder:
     def qmd_stats(self) -> dict | None:
         """Number of documents and vectors (chunks) in the qmd index – for the capacity gauge."""
         try:
-            res = subprocess.run([self.qmd_bin, "status"], capture_output=True, text=True, timeout=30)
+            res = subprocess.run([self.qmd_bin, "status"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
         except (OSError, subprocess.SubprocessError):
             return None
         return parse_qmd_status(res.stdout) or None

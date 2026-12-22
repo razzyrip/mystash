@@ -89,7 +89,7 @@ class Searcher:
         if not shutil.which(self.qmd_bin):
             raise FileNotFoundError(self.qmd_bin)
         res = subprocess.run([self.qmd_bin, "search", query, "--json", "-n", str(limit), "-c", self.collection],
-                             capture_output=True, text=True, timeout=30)
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
         if res.returncode != 0:
             raise RuntimeError(res.stderr.strip())
         return self._from_qmd(self._items(json.loads(res.stdout or "[]"))), "qmd-bm25"

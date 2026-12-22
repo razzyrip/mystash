@@ -64,7 +64,7 @@ def node_ok() -> bool:
     if not node:
         return False
     try:
-        out = subprocess.run([node, "-p", "process.versions.node.split('.')[0]"], capture_output=True, text=True,
+        out = subprocess.run([node, "-p", "process.versions.node.split('.')[0]"], capture_output=True, text=True, encoding="utf-8", errors="replace",
                              timeout=10).stdout.strip()
         return int(out) >= 20
     except (ValueError, OSError, subprocess.SubprocessError):
@@ -240,7 +240,7 @@ def install(args) -> int:
 
     # end-to-end: the same command the AI clients will run
     env = {**os.environ, **entry.env}
-    res = subprocess.run([entry.command, *entry.args, "--check"], capture_output=True, text=True, timeout=90, env=env)
+    res = subprocess.run([entry.command, *entry.args, "--check"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90, env=env)
     (ok if res.returncode == 0 else bad)(f"{t('do_check')}: " + (res.stdout or res.stderr).strip().splitlines()[0]
                                          if (res.stdout or res.stderr).strip() else t("do_check"))
 

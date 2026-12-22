@@ -22,7 +22,7 @@ class History:
 
     def _git(self, *args: str, check: bool = True) -> str:
         cmd = ["git", f"--git-dir={self.git_dir}", f"--work-tree={self.work_tree}", *_GIT_ID, *args]
-        res = subprocess.run(cmd, capture_output=True, text=True)
+        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if check and res.returncode != 0:
             raise RuntimeError(f"git {' '.join(args)} failed: {res.stderr.strip()}")
         return res.stdout

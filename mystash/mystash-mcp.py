@@ -94,7 +94,15 @@ def _send(obj):
     sys.stdout.flush()
 
 
+def _utf8_stdio():
+    """MCP stdio is UTF-8 by spec; Windows pipes default to the ANSI code page otherwise."""
+    for stream in (sys.stdin, sys.stdout):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def serve():
+    _utf8_stdio()
     for line in sys.stdin:
         line = line.strip()
         if not line:

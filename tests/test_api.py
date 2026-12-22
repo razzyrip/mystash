@@ -139,3 +139,16 @@ def test_metrics_count_calls_by_kind_and_persist(tmp_path):
     assert (b["write"], b["search"], b["read"], b["errors"]) == (1, 1, 2, 1)
     assert (b["rebuilds"], b["rebuild_s"]) == (1, 12.5)
     assert read_state(tmp_path / "state", "metrics")["buckets"][-1]["read"] == 2  # flushed on shutdown
+
+
+def test_bridge_speaks_utf8_over_stdio(tmp_path):
+    """Non-ASCII content must survive the stdio bridge on every OS (Windows pipes default to cp1252)."""
+    import os
+    import subprocess
+    import sys
+    from mystash.main import BRIDGE_FILE
+    env = {**os.environ, "MYSTASH_URL": "http://127.0.0.1:9", "PYTHONIOENCODING": "cp1252"}
+    msg = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"Łódź-ř"}}\n'
+    out = subprocess.run([sys.executable, str(BRIDGE_FILE)], input=msg.encode("utf-8"), capture_output=True,
+                         env=env, timeout=30).stdout.decode("utf-8")
+    assert json.loads(out)["result"]["protocolVersion"] == "Łódź-ř"

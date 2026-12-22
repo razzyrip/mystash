@@ -104,7 +104,7 @@ def test_lint_quality_checks_and_catalog_page(hub):
     assert r["stale_drafts"][0]["path"] == "projects/shop/legacy.md"
     assert any(o["path"].endswith("b.md") for o in r["obsolete_linked"])
     assert hub.write_catalog_pages() == ["projects/shop/catalog.md"]
-    cat = (hub.settings.content / "projects/shop/catalog.md").read_text()
+    cat = (hub.settings.content / "projects/shop/catalog.md").read_text(encoding="utf-8")
     assert "[[projects/shop/screens/HomeScreen|HomeScreen]] `verified` – Main app screen" in cat
     assert hub.write_catalog_pages() == []  # unchanged → not rewritten
     assert "projects/shop/legacy.md" in hub.lint("shop")["orphans"]  # the catalog does not count as an incoming link

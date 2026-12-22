@@ -220,7 +220,7 @@ def register(client: Client, entry: Entry) -> Path | None:
         payload = json.dumps(client.shape(entry))
         subprocess.run(["claude", "mcp", "remove", "-s", "user", SERVER], capture_output=True, timeout=60)
         res = subprocess.run(["claude", "mcp", "add-json", "-s", "user", SERVER, payload],
-                             capture_output=True, text=True, timeout=60)
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         if res.returncode == 0:
             return None
     b = backup(path)
