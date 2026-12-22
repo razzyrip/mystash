@@ -364,7 +364,7 @@ def migrate_rules(content: Path) -> list[Path]:
     return changed
 
 
-def _update_windows(uv: str) -> int:
+def _update_windows(uv: str, before: str) -> int:
     """Windows locks running .exe files – finish the update from a separate PowerShell window."""
     s = Settings()
     service.stop(s)
@@ -375,7 +375,7 @@ def _update_windows(uv: str) -> int:
         f"& '{uv}' tool upgrade mystash --reinstall\n"
         "if ($LASTEXITCODE -ne 0) { $env:UV_SYSTEM_CERTS = '1'; "
         f"& '{uv}' tool upgrade mystash --reinstall }}\n"
-        f"& (Join-Path (& '{uv}' tool dir --bin).Trim() 'mystash.exe') update --no-upgrade --from '{version_info()}'\n"
+        f"& (Join-Path (& '{uv}' tool dir --bin).Trim() 'mystash.exe') update --no-upgrade --from '{before}'\n"
         "Read-Host 'Enter to close'\n", encoding="utf-8-sig")
     info(t("upd_windows"))
     subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
@@ -386,12 +386,13 @@ def _update_windows(uv: str) -> int:
 def update(args) -> int:
     """Download the latest version (keeps the install source: GitHub, PyPI or a local clone) and refresh everything."""
     if not args.no_upgrade:
+        before = version_info()  # read now – after the upgrade the metadata on disk is already the new one
         uv = _uv()
         if not uv:
             bad(t("upd_no_uv"))
             return 1
         if os.name == "nt":
-            return _update_windows(uv)
+            return _update_windows(uv, before)
         head(t("upd_pkg"))
         cmd = [uv, "tool", "upgrade", "mystash", "--reinstall"]
         res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
@@ -405,7 +406,7 @@ def update(args) -> int:
         sys.stdout.flush()
         # continue in the launcher uv just replaced (service.mystash_cmd prefers it over PATH)
         cmd = service.mystash_cmd()
-        return subprocess.run([*cmd, "update", "--no-upgrade", "--from", version_info()]).returncode
+        return subprocess.run([*cmd, "update", "--no-upgrade", "--from", before]).returncode
 
     from .admin import init_content
     s = Settings()
