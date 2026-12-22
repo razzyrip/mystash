@@ -89,23 +89,60 @@ def import_notes(src: Path, content: Path, project: str) -> Path:
     return dest
 
 
+MANAGED_DOCS = "shared/mystash"  # myStash's own documentation inside every stash – refreshed on update
+
+
 def init_content(content: Path, demo: bool = False) -> list[str]:
+    """Copy the starter content. Never overwrites, and never re-creates a starter file the user deleted
+    (`.mystash/seeded.txt` remembers what was handed out). The docs in shared/mystash/ are always refreshed."""
     created = []
+    seeded_file = content / ".mystash" / "seeded.txt"
+    first_run = not seeded_file.exists()
+    seeded = set() if first_run else set(seeded_file.read_text(encoding="utf-8").split())
     sources = [PKG_DIR / "scaffold" / "content"] + ([PKG_DIR / "scaffold" / "demo"] if demo else [])
     for scaffold in sources:
         for p in scaffold.rglob("*"):
-            target = content / p.relative_to(scaffold)
+            rel = p.relative_to(scaffold).as_posix()
+            target = content / rel
             if p.is_dir():
-                target.mkdir(parents=True, exist_ok=True)
-            elif not target.exists():
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(p, target)
-                created.append(target.relative_to(content).as_posix())
+                continue
+            managed = rel.startswith(MANAGED_DOCS + "/")
+            if managed and target.exists() and target.read_bytes() == p.read_bytes():
+                seeded.add(rel)
+                continue
+            if target.exists() and not managed:
+                seeded.add(rel)  # existing stash: whatever is there counts as handed out
+                continue
+            if rel in seeded and not managed and not first_run:
+                continue  # the user deleted it – respect that
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, target)
+            seeded.add(rel)
+            created.append(rel)
+    seeded_file.parent.mkdir(parents=True, exist_ok=True)
+    seeded_file.write_text("\n".join(sorted(seeded)) + "\n", encoding="utf-8")
+    _link_from_index(content, created)
     index = content / "index.md"
     if demo and index.exists() and "projects/demo-shop/index" not in (text := index.read_text(encoding="utf-8")):
         row = "| demo-shop | Fictional example project – a small online shop | [[projects/demo-shop/index]] |"
         index.write_text(text.replace("|---|---|---|\n", f"|---|---|---|\n{row}\n", 1), encoding="utf-8")
     return created
+
+
+def _link_from_index(content: Path, created: list[str]) -> None:
+    """Older stashes: link newly added starter pages from index.md so they are not orphans."""
+    index = content / "index.md"
+    if not index.exists() or not created:
+        return
+    text = orig = index.read_text(encoding="utf-8")
+    if "projects/hello-world/index.md" in created and "projects/hello-world/index" not in text and "|---|---|---|\n" in text:
+        row = '| hello-world | Reference project – the first "Hello World" note | [[projects/hello-world/index]] |'
+        text = text.replace("|---|---|---|\n", f"|---|---|---|\n{row}\n", 1)
+    if any(c.startswith(MANAGED_DOCS + "/") for c in created) and "shared/mystash/index" not in text:
+        line = "- [[shared/mystash/index]] – **what myStash is, how it works, MCP tools, connecting, team tokens, updating**\n"
+        text = text.replace("## Shared\n\n", "## Shared\n\n" + line, 1) if "## Shared\n\n" in text else text + "\n" + line
+    if text != orig:
+        index.write_text(text, encoding="utf-8")
 
 
 def add_token(tokens_file: Path, name: str) -> str:

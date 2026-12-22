@@ -349,15 +349,17 @@ def _uv() -> str | None:
 
 def migrate_rules(content: Path) -> list[Path]:
     """Early stashes name the MCP tools `wiki_*` in their rule pages – rename to `stash_*`."""
-    files = [content / "AGENTS.md", content / "shared" / "glossary.md", *content.glob("projects/*/AGENTS.md")]
+    files = [content / "AGENTS.md", content / "shared" / "glossary.md", content / ".mystash" / "config.yaml",
+             *content.glob("projects/*/AGENTS.md")]
     changed = []
     for f in files:
         if not f.is_file():
             continue
         text = f.read_text(encoding="utf-8")
         new = OLD_TOOL_RE.sub(r"stash_\1", text).replace("`wiki_*`", "`stash_*`")
-        new = new.replace("Pattern *LLM Wiki* (Karpathy): AI maintains", "The AI maintains")
-        new = new.replace("[[wikilinks]]", "[[links]]")
+        new = new.replace("\nThe AI maintains the stash, humans read, review and approve it.",
+                          "\nPattern *LLM Wiki* (Andrej Karpathy): the AI maintains the stash, humans read, review and approve it.")
+        new = new.replace("[[wikilinks]]", "[[links]]").replace("| Wikilink |", "| Link |")
         if new != text:
             f.write_text(new, encoding="utf-8")
             changed.append(f)
@@ -415,7 +417,9 @@ def update(args) -> int:
     if registered:
         ok(f"{t('upd_skills')}: {len(cl.install_skills(registered))}")
     if s.content.is_dir():
-        init_content(s.content)  # adds new scaffold files, never overwrites
+        added = init_content(s.content)  # new starter pages + refreshed docs; never overwrites your pages
+        if added:
+            ok(f"{t('upd_docs')}: {len(added)}")
         changed = migrate_rules(s.content)
         if changed:
             ok(f"{t('upd_rules')}: {', '.join(str(p.relative_to(s.content)) for p in changed)}")
@@ -425,6 +429,10 @@ def update(args) -> int:
             service.restart(s)
         started = service.ensure_running(s, timeout=40)
         (ok if started else bad)(f"{t('upd_service')}: {s.url}" + ("" if started else f" – {t('failed')}"))
+        if started:  # files changed outside the hub (docs, migrations) → rebuild catalog, search and web now
+            res = subprocess.run([*service.mystash_cmd(), "rebuild"], capture_output=True, text=True,
+                                 encoding="utf-8", errors="replace", timeout=900)
+            (ok if res.returncode == 0 else bad)(t("upd_web") + ("" if res.returncode == 0 else f" – `mystash rebuild`"))
     head(t("upd_done", old=old, new=version_info()))
     if registered:
         print(f"  {t('upd_reload')}")

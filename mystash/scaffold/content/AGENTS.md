@@ -1,7 +1,7 @@
 # myStash – shared knowledge base (schema)
 
 This file is the **global schema** of the stash. AI agents get it via `stash_guide`, humans read it on the web.
-The AI maintains the stash, humans read, review and approve it.
+Pattern *LLM Wiki* (Andrej Karpathy): the AI maintains the stash, humans read, review and approve it.
 
 ## What is where
 
@@ -9,8 +9,10 @@ The AI maintains the stash, humans read, review and approve it.
 |---|---|
 | `index.md` | Entry page: projects and shared topics. |
 | `shared/` | Knowledge across projects: environments, conventions, glossary. |
+| `shared/mystash/` | myStash documentation – managed, refreshed by `mystash update` (do not edit). |
 | `projects/<project>/` | Knowledge of one project. Each has its own `AGENTS.md` (project rules), `index.md`, `log.md`. |
 | `projects/<project>/attachments/` | Images (screenshots) of the project – part of the stash. |
+| `projects/hello-world/` | Reference project – a minimal example to copy or delete. |
 | `templates/` | Page templates. |
 | `.mystash/config.yaml` | Stash rules: allowed page types, blocked folders/types (see the comments in that file). |
 | `_health.md` | Generated nightly health report (broken links, duplicates, missing summaries, search quality…). |

@@ -8,6 +8,7 @@ from pathlib import PurePosixPath
 from .store import ASSET_EXT, SPECIAL_PAGES, StashError, StashStore, find_secrets, split_frontmatter
 
 # `\|` = escaped alias pipe inside a Markdown table (supported by Quartz/Obsidian)
+GENERATED_TARGETS = {"_health", "_health.md"}
 LINK_RE = re.compile(r"(!?)\[\[([^\]|#^\\]+)(?:\\?[#^][^\]|]*)?(?:\\?\|[^\]]*)?\]\]")
 CODE_RE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 NO_ORPHAN_CHECK = SPECIAL_PAGES | {"_health.md", "catalog.md", "_index.md"}
@@ -69,6 +70,8 @@ def lint(store: StashStore, project: str | None = None, large_mb: float = 5, cat
                 for t in by_stem.get(PurePosixPath(target).stem, []):
                     if t != r:
                         incoming[t] = incoming.get(t, 0) + 1
+            elif target in GENERATED_TARGETS:
+                continue  # written by `mystash health` / nightly – may not exist yet on a fresh stash
             elif in_scope(r) and not is_generated(r):  # log/catalog = history, links to archived pages are fine
                 item = {"path": r, "link": target, "embed": bool(m.group(1))}
                 (unmapped if CLASS_LINK_RE.match(target) and not item["embed"] else broken).append(item)

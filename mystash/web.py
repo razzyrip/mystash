@@ -38,7 +38,7 @@ if(m)localStorage.setItem(PK,m[1]);const proj=m?m[1]:'auto';
 const sb=document.querySelector('.left.sidebar');
 if(sb){const d=document.createElement('div');d.className='mystash-graph-link';d.style.cssText='display:flex;flex-direction:column;gap:4px;margin-top:4px';
 const a=(h,t)=>`<a href="${h}" style="color:var(--secondary);text-decoration:none;font-weight:600">${t}</a>`;
-d.innerHTML=a('/graph?project='+encodeURIComponent(proj),'🕸 Graph')+(slug&&slug!=='index'?a('/graph?focus='+encodeURIComponent(slug)+'&depth=2','◎ Neighbourhood of this page'):'');
+d.innerHTML=a('/graph?project='+encodeURIComponent(proj),'🕸 Graph')+a('/shared/mystash/','📖 myStash docs')+(slug&&slug!=='index'?a('/graph?focus='+encodeURIComponent(slug)+'&depth=2','◎ Neighbourhood of this page'):'');
 const ex=sb.querySelector('.explorer');ex?ex.before(d):sb.appendChild(d);}
 if(slug==='index'){const art=document.querySelector('.center article');if(art){
 const mon=document.createElement('div');mon.className='mystash-monitor';mon.style.cssText='margin:0 0 1.5rem';art.before(mon);

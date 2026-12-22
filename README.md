@@ -205,7 +205,7 @@ See [docs/team-setup.md](docs/team-setup.md) (HTTPS, backups).
 [MCP tools](docs/mcp-tools.md) · [REST API](docs/rest-api.md) · [Configuration](docs/configuration.md) ·
 [Troubleshooting](docs/troubleshooting.md) · [Česky](README.cs.md)
 
-Inspired by Andrej Karpathy's idea of an LLM-maintained knowledge base: the AI maintains the knowledge base, humans read, review and approve.
+Built on Andrej Karpathy's *LLM Wiki* pattern: the AI maintains the knowledge base, humans read, review and approve.
 
 ## Support the project
 

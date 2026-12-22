@@ -98,6 +98,8 @@ MESSAGES: dict[str, dict[str, str]] = {
     "upd_failed": {"en": "Download failed", "cs": "Stažení selhalo"},
     "upd_skills": {"en": "Skills updated", "cs": "Skilly aktualizovány"},
     "upd_rules": {"en": "Stash rules migrated to the new tool names", "cs": "Pravidla stashe převedena na nové názvy nástrojů"},
+    "upd_web": {"en": "Search and web view rebuilt", "cs": "Hledání a web přestavěny"},
+    "upd_docs": {"en": "Docs and starter pages", "cs": "Dokumentace a úvodní stránky"},
     "upd_service": {"en": "Background service restarted", "cs": "Služba na pozadí restartována"},
     "upd_done": {"en": "myStash updated: {old} → {new}", "cs": "myStash aktualizován: {old} → {new}"},
     "upd_reload": {"en": "Reload the tools in your AI assistants:", "cs": "Načti nástroje v AI asistentech znovu:"},

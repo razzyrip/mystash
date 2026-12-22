@@ -159,7 +159,8 @@ def test_update_migrates_old_tool_names_in_rule_pages(tmp_path):
     changed = migrate_rules(tmp_path)
     assert len(changed) == 2
     root = (tmp_path / "AGENTS.md").read_text()
-    assert "wiki" not in root.lower() and "stash_guide(project)" in root and "`stash_*`" in root
+    assert "wiki_" not in root and "wikilinks" not in root and "stash_guide(project)" in root and "`stash_*`" in root
+    assert "Pattern *LLM Wiki* (Karpathy)" in root  # the credit to the pattern stays
     assert (tmp_path / "projects" / "shop" / "AGENTS.md").read_text() == "use stash_append_section, not stash_list_assets"
     assert "wiki_search" in (tmp_path / "notes.md").read_text()
     assert migrate_rules(tmp_path) == []  # idempotent
@@ -177,3 +178,41 @@ def test_service_uses_the_running_launcher_not_path(tmp_path, monkeypatch):
     monkeypatch.setattr(service.sys, "argv", [str(me), "update"])
     monkeypatch.setattr(service.shutil, "which", lambda *_: "/somewhere/else/mystash")
     assert service.mystash_cmd() == [str(me.resolve() if service.SYSTEM == "Windows" else me.absolute())]
+
+
+def test_init_content_docs_hello_world_and_respects_deleted_pages(tmp_path):
+    from mystash.admin import init_content
+    c = tmp_path / "content"
+    created = init_content(c)
+    assert "shared/mystash/mcp-tools.md" in created and "projects/hello-world/first-note.md" in created
+    index = (c / "index.md").read_text()
+    assert "[[projects/hello-world/index]]" in index and "[[shared/mystash/index]]" in index
+    # user deletes the reference project and edits a doc page → update keeps the deletion, refreshes the doc
+    import shutil
+    shutil.rmtree(c / "projects" / "hello-world")
+    (c / "shared" / "mystash" / "stack.md").write_text("edited")
+    again = init_content(c)
+    assert again == ["shared/mystash/stack.md"]
+    assert not (c / "projects" / "hello-world").exists()
+    assert "uv" in (c / "shared" / "mystash" / "stack.md").read_text()
+
+
+def test_init_content_links_new_pages_from_an_old_index(tmp_path):
+    from mystash.admin import init_content
+    c = tmp_path / "content"
+    c.mkdir()
+    (c / "index.md").write_text("# myStash\n\n## Projects\n\n| Project | What | Entry |\n|---|---|---|\n\n## Shared\n\n- [[shared/glossary]]\n")
+    (c / ".mystash").mkdir()
+    (c / ".mystash" / "seeded.txt").write_text("index.md\n")
+    init_content(c)
+    index = (c / "index.md").read_text()
+    assert index.count("[[projects/hello-world/index]]") == 1 and index.count("[[shared/mystash/index]]") == 1
+
+
+def test_starter_content_passes_lint(tmp_path):
+    from mystash.admin import init_content
+    from mystash.lint import lint
+    from mystash.store import StashStore
+    init_content(tmp_path)
+    r = lint(StashStore(tmp_path))
+    assert not r.get("broken_links") and not r.get("orphans") and not r.get("missing_summary"), r
