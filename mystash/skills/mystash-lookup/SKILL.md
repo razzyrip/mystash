@@ -1,6 +1,6 @@
 ---
 name: mystash-lookup
-description: Look up context in the shared myStash knowledge base – projects, domain rules, components, decisions, how-tos, solved incidents. Use before work when you need to understand a project, domain, component, rule or procedure, and when the user asks "what do we know about…", "check the stash", "look it up in the knowledge base".
+description: Look things up in the user's myStash – their personal knowledge stash about projects, processes, tools, decisions, terms, preferences and solved problems. Use whenever an answer depends on the user's own context or environment (their company, projects, tools, conventions), before starting such work, and when the user says "check myStash", "what do we know about…", "look it up in my stash", "podívej se do myStash", "co víme o…".
 ---
 
 # mystash-lookup – search myStash

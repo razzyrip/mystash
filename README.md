@@ -1,67 +1,72 @@
 # myStash
 
-**A notebook your AI assistant keeps for you.**
-Tell your assistant *"remember this"* – and next week, in any AI tool, ask *"what do we know about…?"*.
-myStash stores the answers as plain text files on **your** computer, linked together like a personal Wikipedia.
+**A personal knowledge stash for your AI assistant.**
+Notes, facts and ideas about your work go into a "drawer" – the stash – and your AI reaches into it whenever it needs
+context. The more you put in, the better the AI understands you and your environment.
 
-Works with Claude, GitHub Copilot, Gemini, Google Antigravity, Cursor, Codex and other AI assistants (via MCP).
+Works with Claude, GitHub Copilot, Gemini, Google Antigravity, Cursor, Codex and other assistants that support MCP.
 
 ---
 
-## What is it good for?
+## The idea
 
-Every day you learn things that are hard to find again: how a process works, what was agreed with a supplier,
-which form to use, why something failed last time. They end up scattered in e-mails, chats and your head.
-AI assistants are great at helping – but **they forget everything when the chat ends**.
+Think of it as a **cheat sheet or notebook** that you and your AI keep together.
 
-myStash is the missing memory:
+1. **You note things down** – just tell your assistant: *"write this to myStash"*.
+   A decision, how something works in your company, a contact, a recurring problem and its fix, an idea for later.
+2. **myStash files it** – as a short Markdown page in the right place, linked to related pages,
+   with the date and where the information came from.
+3. **The AI reaches into the stash when needed** – before answering, it looks up what you already know,
+   so you don't have to explain the same context again.
 
-| Without myStash | With myStash |
-|---|---|
-| You explain the same context to the AI again and again | The AI looks it up in your stash itself |
-| Knowledge is in e-mails, chats, sticky notes | One searchable place, organised by the AI |
-| Notes go stale or get duplicated | The AI adds to existing pages, never duplicates, keeps the date and source |
-| Notes are locked in one app | Plain Markdown files – yours, readable anywhere (also in Obsidian) |
+Over time the stash becomes a map of *your* world: your projects, tools, processes, terms and preferences.
+An assistant with this map gives answers that fit your situation instead of generic ones.
 
-### An example week
+### Knowledge that stays current
 
-**Monday** – after a call with a supplier you tell your assistant:
+A notebook only helps if it is up to date. The AI connects to myStash through **MCP** (Model Context Protocol),
+and a small engine behind it keeps order:
 
-> *"Save to my stash: Office supplies from PaperCo – our contact is the sales desk, orders above 500 EUR
-> need approval from Jana (finance), delivery takes 3 working days, invoices go to invoices@ourcompany.example."*
+- **Search first, then write** – new information is added to the existing page instead of creating a duplicate.
+- **Changes, not copies** – when something changes, the old line is updated; every version is kept and can be restored.
+- **Source and date** on every page, so you know how fresh and reliable a fact is.
+- **Checks on every write** – required metadata, links between pages, no passwords or keys.
+- **Regular health check** – broken links, orphaned or outdated pages are reported for tidying up.
+- **You stay in control** – the assistant shows what it wants to write and saves it only after you agree.
 
-The assistant searches your stash first, then **shows you what it wants to write – and saves it only after you say yes**:
+### What it looks like
+
+> **You:** *Write to myStash: expense reports are due by the 5th of each month and are approved by the team lead.*
+>
+> **AI:** *I found the page "Expenses" – I'll add a "Deadlines" section with this rule (source: you, 22 Dec 2026). OK?*
+>
+> **You:** *Yes.*
+>
+> … a week later, in another tool …
+>
+> **You:** *I need to submit my expenses for December – anything I should know?*
+>
+> **AI:** *According to your stash: by 5 January, approved by your team lead.*
+
+The stash itself is just a folder of text files that you own:
 
 ```markdown
 ---
 type: howto
-summary: How to order office supplies from PaperCo – approval limit, delivery time, invoicing.
-source: call with PaperCo, 2026-12-21
+summary: How expense reports work – deadline, approval, where to submit.
+source: user, 2026-12-22
 ---
-# Ordering office supplies (PaperCo)
-- Orders above **500 EUR** need approval from Jana (finance) – see [[expense-approval]]
-- Delivery: 3 working days
-- Invoices: invoices@ourcompany.example
+# Expenses
+## Deadlines
+- Expense reports are due by the **5th** of each month; approved by the team lead. See [[approvals]]
 ```
 
-**Thursday** – a colleague asks you about it. You ask your assistant (could be a different one):
+**Typical things to stash:** how processes work (approvals, onboarding, releases), decisions and their reasons,
+how-tos for your tools, problems and their fixes, project context, terms and abbreviations, ideas for later.
+Not for: passwords, secrets or sensitive personal data.
 
-> *"How do we order paper and who approves it? Check my stash."*
-
-→ *"From PaperCo. Orders above 500 EUR need Jana's approval; delivery takes 3 working days. (Source: call on 21 Dec.)"*
-
-**Next month** the limit changes to 700 EUR. You say *"update it in my stash"* – the assistant edits that one line,
-records who changed it and when, and the old version can always be restored.
-
-### More ideas
-- **Processes:** expense reports, vacation requests, invoice approval, onboarding steps.
-- **Agreements and decisions:** what was decided in which meeting and why.
-- **How-tos for your tools:** "how do I export the monthly report from the CRM".
-- **Problems and fixes:** "the printer on floor 2 needs…", "VPN stops working when…".
-- **Projects:** status, contacts, deadlines, open questions – one page per topic, linked together.
-
-You can browse everything in a web page with an interactive **graph** of how topics connect
-(http://127.0.0.1:8080), or open the folder in [Obsidian](https://obsidian.md).
+You can also browse the stash yourself – in a web view with search and an interactive graph of how topics connect
+(http://127.0.0.1:8080), or by opening the folder in [Obsidian](https://obsidian.md).
 
 ---
 

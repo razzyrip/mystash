@@ -1,6 +1,6 @@
 ---
 name: mystash-capture
-description: Save new knowledge to the shared myStash knowledge base – rules, procedures, decisions, solved incidents, screenshots. Use when the user says "save this to my stash", "remember this", "add to the knowledge base", "document what we just solved", or when verified knowledge comes up during work that the stash does not have yet.
+description: Save notes, facts, decisions, procedures, ideas and solved problems to the user's myStash – a personal knowledge stash that helps AI assistants understand the user and their environment. Use when the user says "write this to myStash", "save this to my stash", "put it in the stash", "remember this", "add to the knowledge base", "zapiš to do myStash", "ulož to do stashe", or when verified knowledge about the user's work comes up that the stash does not have yet.
 ---
 
 # mystash-capture – save knowledge to myStash

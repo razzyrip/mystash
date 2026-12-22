@@ -1,65 +1,70 @@
 # myStash (česky)
 
-**Zápisník, který za tebe vede tvůj AI asistent.**
-Řekneš asistentovi *„zapamatuj si to“* a za týden se v libovolném AI nástroji zeptáš *„co víme o…?“*.
-myStash ukládá znalosti jako obyčejné textové soubory na **tvém** počítači, propojené odkazy jako osobní Wikipedie.
+**Osobní šuplík se znalostmi pro tvého AI asistenta.**
+Poznámky, fakta a nápady z tvé práce ukládáš do „šuplíku“ – stashe – a AI si do něj sáhne, kdykoli potřebuje
+kontext. Čím víc tam toho je, tím líp AI rozumí tobě a tvému prostředí.
 
-Funguje s Claude, GitHub Copilotem, Gemini, Google Antigravity, Cursorem, Codexem a dalšími asistenty (přes MCP).
+Funguje s Claude, GitHub Copilotem, Gemini, Google Antigravity, Cursorem, Codexem a dalšími asistenty s podporou MCP.
 
-## K čemu to je
+## Myšlenka
 
-Každý den se dozvíš věci, které se pak špatně dohledávají: jak funguje nějaký proces, co je domluvené s dodavatelem,
-který formulář použít, proč se něco minule pokazilo. Končí to rozházené v e-mailech, chatech a v hlavě.
-AI asistent ti umí skvěle pomoct, jenže **po skončení konverzace všechno zapomene**.
+Představ si to jako **tahák nebo zápisník**, který si vedete spolu s AI.
 
-myStash je ta chybějící paměť:
+1. **Poznamenáš si věc** – stačí asistentovi říct *„zapiš to do myStash“*.
+   Rozhodnutí, jak něco u vás funguje, kontakt, opakovaný problém a jeho řešení, nápad na později.
+2. **myStash ji uloží** – jako krátkou Markdown stránku na správné místo, propojenou s příbuznými stránkami,
+   s datem a zdrojem informace.
+3. **AI si do šuplíku sáhne, když to potřebuje** – než odpoví, podívá se, co už víš,
+   takže jí nemusíš pořád dokola vysvětlovat stejné souvislosti.
 
-| Bez myStash | S myStash |
-|---|---|
-| AI vysvětluješ pořád dokola stejné souvislosti | AI si je dohledá sama |
-| Znalosti jsou v e-mailech, chatech, na papírcích | Jedno prohledávatelné místo, které AI udržuje v pořádku |
-| Poznámky stárnou a duplikují se | AI doplňuje existující stránky, neduplikuje, píše datum a zdroj |
-| Poznámky jsou zamčené v jedné aplikaci | Obyčejné Markdown soubory, čitelné kdekoli (i v Obsidianu) |
+Postupně z toho vznikne mapa *tvého* světa: projekty, nástroje, procesy, pojmy a zvyklosti.
+Asistent s touhle mapou odpovídá podle tvé situace, ne obecně.
 
-### Příklad z jednoho týdne
+### Znalosti, které zůstávají aktuální
 
-**Pondělí:** po telefonátu s dodavatelem napíšeš asistentovi:
+Zápisník pomáhá, jen když je aktuální. AI se k myStash připojuje přes **MCP** (Model Context Protocol)
+a malý engine za tím drží pořádek:
 
-> *„Ulož do stashe: kancelářské potřeby od PaperCo – objednávky nad 500 € schvaluje Jana z financí,
-> dodání trvá 3 pracovní dny, faktury chodí na faktury@nasefirma.example.“*
+- **Nejdřív hledá, pak zapisuje** – nová informace se doplní do existující stránky, nevzniká duplicita.
+- **Změny, ne kopie** – když se něco změní, upraví se původní řádek; každá verze se uchová a jde vrátit.
+- **Zdroj a datum** u každé stránky, takže víš, jak je informace čerstvá a spolehlivá.
+- **Kontrola při každém zápisu** – povinná metadata, odkazy mezi stránkami, žádná hesla ani klíče.
+- **Pravidelná kontrola zdraví** – rozbité odkazy, osamocené nebo zastaralé stránky k úklidu.
+- **Máš to pod kontrolou** – asistent ukáže, co chce zapsat, a uloží to až po tvém souhlasu.
 
-Asistent nejdřív prohledá stash, pak ti **ukáže, co chce zapsat, a uloží to až po tvém „ano“**:
+### Jak to vypadá
+
+> **Ty:** *Zapiš do myStash: cestovní náhrady se odevzdávají do 5. dne v měsíci a schvaluje je vedoucí týmu.*
+>
+> **AI:** *Našla jsem stránku „Výdaje“ – doplním sekci „Termíny“ s tímto pravidlem (zdroj: ty, 22. 12. 2026). Souhlasíš?*
+>
+> **Ty:** *Ano.*
+>
+> … o týden později, v jiném nástroji …
+>
+> **Ty:** *Potřebuju odevzdat cesťák za prosinec – něco, co bych měl vědět?*
+>
+> **AI:** *Podle tvého stashe: do 5. ledna, schvaluje vedoucí týmu.*
+
+Samotný stash je obyčejná složka s textovými soubory, které patří tobě:
 
 ```markdown
 ---
 type: howto
-summary: Jak objednat kancelářské potřeby u PaperCo – limit schválení, doba dodání, fakturace.
-source: telefonát s PaperCo, 21. 12. 2026
+summary: Jak fungují cestovní náhrady – termín, schválení, kam odevzdat.
+source: uživatel, 2026-12-22
 ---
-# Objednávání kancelářských potřeb (PaperCo)
-- Objednávky nad **500 €** schvaluje Jana (finance) – viz [[schvalovani-vydaju]]
-- Dodání: 3 pracovní dny
-- Faktury: faktury@nasefirma.example
+# Výdaje
+## Termíny
+- Cestovní náhrady se odevzdávají do **5.** dne v měsíci; schvaluje vedoucí týmu. Viz [[schvalovani]]
 ```
 
-**Čtvrtek:** kolega se ptá, jak to je. Zeptáš se asistenta (klidně jiného):
+**Co typicky patří do stashe:** jak fungují procesy (schvalování, nástup, vydání), rozhodnutí a jejich důvody,
+návody k nástrojům, problémy a jejich řešení, kontext projektů, pojmy a zkratky, nápady na později.
+Nepatří tam: hesla, tajné klíče a citlivé osobní údaje.
 
-> *„Jak objednáváme papír a kdo to schvaluje? Podívej se do stashe.“*
-
-→ *„U PaperCo. Nad 500 € schvaluje Jana, dodání do 3 pracovních dnů. (Zdroj: telefonát 21. 12.)“*
-
-**Za měsíc** se limit změní na 700 €. Řekneš *„aktualizuj to ve stashi“* a asistent upraví jen ten jeden řádek.
-Zaznamená, kdo a kdy to změnil, a starou verzi jde kdykoliv vrátit.
-
-### Další nápady
-- **Procesy:** cesťáky, dovolená, schvalování faktur, nástup nového kolegy.
-- **Dohody a rozhodnutí:** co se na které schůzce rozhodlo a proč.
-- **Návody k nástrojům:** „jak vyexportovat měsíční report z CRM“.
-- **Problémy a řešení:** „tiskárna ve 2. patře potřebuje…“, „VPN přestane fungovat, když…“.
-- **Projekty:** stav, kontakty, termíny, otevřené otázky – jedna stránka na téma, propojené odkazy.
-
-Všechno si můžeš prohlížet na webu s interaktivním **grafem** souvislostí (http://127.0.0.1:8080)
-nebo otevřít složku v [Obsidianu](https://obsidian.md).
+Stash si můžeš prohlížet i sám – na webu s vyhledáváním a interaktivním grafem souvislostí
+(http://127.0.0.1:8080), nebo otevřením složky v [Obsidianu](https://obsidian.md).
 
 ## Instalace (asi minuta)
 
